@@ -168,7 +168,7 @@ test("custom avatar preferences reject unowned URL inputs, missing uploads and i
     const update = useAppearancePreferencesStore.getState().update;
     expect(() => update("creator-a", { avatar: "custom" })).toThrow();
     expect(() => update("creator-a", { customAvatar: { type: "pet", resourceId: "builtin:../evil" } })).toThrow();
-    expect(() => update("creator-a", { customAvatar: { type: "pet", resourceId: "yingce" } })).toThrow();
+    expect(() => update("creator-a", { customAvatar: { type: "pet", resourceId: "yingce/pet" } })).toThrow();
     expect(() => update("creator-a", { customAvatar: { type: "bundle", resourceId: "https://other.example/avatar" } })).toThrow();
     expect(() => update("creator-a", { customAvatar: { type: "bundle", resourceId: "private-bundle", clipStates: { idle: "../video" } } })).toThrow();
 });

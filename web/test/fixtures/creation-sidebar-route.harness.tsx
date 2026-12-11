@@ -39,6 +39,8 @@ function History({ userId }: { userId: string }) {
 }
 function Page({ ready, busy }: { ready: boolean; busy: boolean }) {
     const [activeId, setActiveId] = useState("text");
+    // 只有真正打开全屏对话时侧栏才高亮对话；停在首页一律只高亮「创作」。
+    const [viewing, setViewing] = useState(false);
     const location = useLocation();
     const navigate = useNavigate();
     const selectRoute = useCreationConversationRoute({
@@ -46,6 +48,7 @@ function Page({ ready, busy }: { ready: boolean; busy: boolean }) {
         ready,
         activeId,
         canSelect: !busy,
+        viewing,
         ids: ["text", "video", "new-id"],
         onSelect: (id) => {
             selected.push(id);
@@ -56,6 +59,7 @@ function Page({ ready, busy }: { ready: boolean; busy: boolean }) {
             setActiveId("new-id");
             return "new-id";
         },
+        onCurrent: () => setViewing(true),
     });
     return (
         <>
@@ -70,6 +74,14 @@ function Page({ ready, busy }: { ready: boolean; busy: boolean }) {
                 }}
             >
                 drawer
+            </button>
+            <button
+                onClick={() => {
+                    setViewing(true);
+                    navigate("/?conversation=video");
+                }}
+            >
+                open
             </button>
         </>
     );
@@ -177,9 +189,19 @@ test("深链接等待首页恢复后选择正确对话，内部抽屉同步 URL"
     await renderPage("/?conversation=video", true);
     expect(selected).toEqual(["video"]);
     expect(host.querySelector("output")?.textContent).toBe("video|?conversation=video");
-    expect(readCreationConversationNavigation("user-a")?.activeId).toBe("video");
+    // 深链接只把对话选进首页，侧栏仍然停在「创作」，不标记任何对话。
+    expect(readCreationConversationNavigation("user-a")?.viewing).toBe(false);
+    expect(readCreationConversationNavigation("user-a")?.activeId).toBe("");
     await act(async () => host.querySelectorAll<HTMLButtonElement>("button")[1].click());
     expect(host.querySelector("output")?.textContent).toBe("text|?conversation=text");
+});
+
+test("打开全屏对话后侧栏只高亮这条对话", async () => {
+    await renderPage("/?conversation=video", true);
+    expect(readCreationConversationNavigation("user-a")?.activeId).toBe("");
+    await act(async () => host.querySelectorAll<HTMLButtonElement>("button")[2].click());
+    expect(readCreationConversationNavigation("user-a")?.viewing).toBe(true);
+    expect(readCreationConversationNavigation("user-a")?.activeId).toBe("video");
 });
 
 test("新建只执行一次，URL 替换为真实身份", async () => {
