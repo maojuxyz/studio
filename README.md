@@ -1,8 +1,16 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-white.png">
+    <img src="assets/brand/logo.png" width="120" alt="猫剧 logo">
+  </picture>
+</p>
+
 <h1 align="center">猫剧</h1>
 
-<p align="center">让一个故事，从文字走向银幕</p>
+<p align="center">一起玩，更精彩</p>
 
 <p align="center">
+  <a href="https://maoju.xyz">官网</a> ·
   <a href="https://github.com/maojuxyz/studio">GitHub</a> ·
   <a href="docs/content/docs/overview/features.mdx">功能</a> ·
   <a href="#快速开始">本地启动</a> ·
@@ -208,7 +216,7 @@ cd backend && go test ./...
 本项目采用 [MIT](LICENSE) 协议。
 
 - 上游版权：Open AI Canvas，Copyright (c) 2026 ddcat and Open AI Canvas contributors。
-- 本仓库的增量修改：Copyright (c) 2026 猫剧项目贡献者。
+- 本仓库的增量修改：Copyright (c) 2026 maoju.xyz。
 - 世界引擎组件版权归上海造梦星辰数字科技有限公司所有，同样以 MIT 授权，条款保留在 [NOTICE](NOTICE)。
 - 第三方组件、字体、图标和素材按各自附带的许可证使用，声明保留在 `NOTICE`、各目录下的 `LICENSE` 文件及对应包目录中。
 - MIT 不授予商标权。上游名称与标识归其权利人所有；本项目的品牌、Logo 和站点文案由本项目维护。
