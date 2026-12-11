@@ -49,20 +49,6 @@ func TestPersonalAvatarUploadOwnershipAndSiteIsolation(t *testing.T) {
 	if _, _, err := svc.PersonalAgentAvatarBundleAsset(owner, bundle.ResourceID, "../avatar.json"); err == nil {
 		t.Fatal("traversal accepted")
 	}
-	modelData := live2DTestZIP(t, live2DTestFiles(t))
-	imported, err := svc.UploadPersonalLive2D(owner, multipartFileHeader(t, "live2d.zip", "application/zip", modelData))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, _, err := svc.PersonalLive2DAsset(owner, imported.ResourceID, imported.Entry); err != nil {
-		t.Fatal(err)
-	}
-	if _, _, err := svc.PersonalLive2DAsset(other, imported.ResourceID, imported.Entry); err == nil {
-		t.Fatal("another user read a private Live2D model")
-	}
-	if _, _, err := svc.Live2DAsset(nil, imported.ResourceID, imported.Entry); err == nil {
-		t.Fatal("private Live2D model became public")
-	}
 	after, err := svc.Appearance()
 	if err != nil || !reflect.DeepEqual(before, after) {
 		t.Fatalf("personal upload changed site appearance: %v", err)
@@ -80,9 +66,6 @@ func TestPersonalAvatarRejectsInactiveUsersInvalidArchivesAndQuotaOverflow(t *te
 	for _, actor := range []*model.User{nil, {ID: owner.ID, Status: "disabled"}, {Status: model.UserStatusActive}} {
 		if _, err := svc.UploadPersonalAgentAvatarBundle(actor, header); err == nil {
 			t.Fatal("invalid account uploaded a bundle")
-		}
-		if _, err := svc.UploadPersonalLive2D(actor, header); err == nil {
-			t.Fatal("invalid account uploaded a model")
 		}
 	}
 	if _, err := svc.UploadPersonalAgentAvatarBundle(owner, multipartFileHeader(t, "bad.zip", "application/zip", []byte("invalid"))); err == nil {

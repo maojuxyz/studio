@@ -9,9 +9,8 @@ import { useAppearanceStore } from "./use-appearance-store";
 import { useUserStore } from "./use-user-store";
 
 export type PersonalAssistantAvatar = {
-    type: "bundle" | "live2d";
+    type: "bundle" | "pet";
     resourceId: string;
-    entry?: string;
     clipStates?: Partial<Record<AgentAvatarState, string>>;
 };
 export type PersonalAppearancePreferences = { skinId: string; avatar: "site" | "classic" | "orb" | "custom"; customAvatar?: PersonalAssistantAvatar };
@@ -29,12 +28,13 @@ export function personalSkin(skinId: string) {
 function normalizeCustomAvatar(value: unknown): PersonalAssistantAvatar | undefined {
     if (!value || typeof value !== "object") return undefined;
     const avatar = value as PersonalAssistantAvatar;
-    if (typeof avatar.resourceId !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(avatar.resourceId)) return undefined;
-    if (avatar.type === "live2d") {
-        const entry = avatar.entry;
-        if (typeof entry !== "string" || entry.length > 240 || !entry.endsWith(".model3.json") || entry.split("/").some((part) => !part || part === "." || part === "..") || /[\\:%?#\u0000-\u001f]/.test(entry)) return undefined;
-        return { type: "live2d", resourceId: avatar.resourceId, entry };
+    if (typeof avatar.resourceId !== "string") return undefined;
+    if (avatar.type === "pet") {
+        // 内置宠物用 `builtin:<slug>`，其余为上传资源 ID。
+        if (!/^(builtin:[a-z0-9-]{1,64}|[A-Za-z0-9_-]{1,128})$/.test(avatar.resourceId)) return undefined;
+        return { type: "pet", resourceId: avatar.resourceId };
     }
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(avatar.resourceId)) return undefined;
     if (avatar.type !== "bundle") return undefined;
     const clips = avatar.clipStates;
     if (clips && (typeof clips !== "object" || Object.entries(clips).some(([state, clip]) => !AGENT_AVATAR_STATES.some(({ id }) => id === state) || typeof clip !== "string" || !/^[A-Za-z0-9_-]{1,64}$/.test(clip)))) return undefined;
@@ -101,8 +101,7 @@ export function resolvePersonalCanvasAppearance(site: CanvasAppearance, avatar: 
             avatarType: uploaded.type,
             avatarBundleResourceId: uploaded.type === "bundle" ? uploaded.resourceId : "",
             avatarClipStates: uploaded.clipStates,
-            live2dResourceId: uploaded.type === "live2d" ? uploaded.resourceId : "",
-            live2dEntry: uploaded.entry ?? "",
+            petResourceId: uploaded.type === "pet" ? uploaded.resourceId : "",
         };
     }
     if (avatar === "orb") return { ...site, avatarType: "orb" };

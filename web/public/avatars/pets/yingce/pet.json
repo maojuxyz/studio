@@ -1,0 +1,21 @@
+{
+    "id": "yingce",
+    "displayName": "小影",
+    "description": "影策内置助手形象，由项目吉祥物动作合成。",
+    "spriteVersionNumber": 1,
+    "spritesheetPath": "spritesheet.webp",
+    "frameMs": 110,
+    "stateRows": {
+        "idle": 0,
+        "queued": 6,
+        "running": 7,
+        "waiting_approval": 6,
+        "waiting_user": 6,
+        "completed": 3,
+        "failed": 5,
+        "cancelled": 4,
+        "rejected": 5
+    },
+    "author": "影策项目",
+    "license": "项目内置素材"
+}

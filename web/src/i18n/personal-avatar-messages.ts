@@ -5,9 +5,9 @@ const zh = {
     title: "自定义助手形象",
     custom: "我的形象",
     bundle: "状态动画包",
-    live2d: "Live2D 模型",
+    pet: "宠物形象",
     bundleHelp: "上传 ZIP（不超过 128 MiB，并受账号上传额度限制）。根目录放 avatar.json 和 MP4 视频，至少包含待命动作。视频建议使用 H.264、统一尺寸与人物位置、纯绿色背景；播放器会去除绿幕。普通图片、GIF 或单个视频不能直接作为动画包上传。",
-    live2dHelp: "上传已绑定的 Cubism 3/4 运行时 ZIP：一个 .model3.json、.moc3、PNG 纹理，以及可选动作和表情 JSON。ZIP 不超过 128 MiB，不接受立绘、PSD、脚本或音频；上传后先预览，再启用。",
+    petHelp: "使用 8 列 × 9/11 行的宠物精灵图（pet.json + spritesheet.webp），与 Codex 宠物包格式一致。当前提供内置示例宠物，自定义宠物包上传将在后续版本开放。",
     example: "制作步骤",
     exampleSteps:
         "1. 用参考素材统一 Q 版五官、服饰和配饰。\n2. 分别制作待命、排队、工作、思考、完成、异常、停止、拒绝八种绿幕动作，保持同一机位和人物比例。\n3. 统一视频尺寸，检查循环首尾与动作衔接，再导出 MP4。\n4. 用 avatar.json 登记尺寸和视频文件名，与视频一起放在 ZIP 根目录；上传后预览并确认状态映射。",
@@ -41,9 +41,9 @@ export const personalAvatarMessages: Record<AppLocale, Messages> = {
         title: "自定义助手形象",
         custom: "我的形象",
         bundle: "状态动画包",
-        live2d: "Live2D 模型",
+        pet: "宠物形象",
         bundleHelp: "上传 ZIP（不超过 128 MiB，并受账号上传额度限制）。根目录放 avatar.json 和 MP4 视频，至少包含待命动作。视频建议使用 H.264、统一尺寸与人物位置、纯绿色背景；播放器会去除绿幕。普通图片、GIF 或单个视频不能直接作为动画包上传。",
-        live2dHelp: "上传已绑定的 Cubism 3/4 运行时 ZIP：一个 .model3.json、.moc3、PNG 纹理，以及可选动作和表情 JSON。ZIP 不超过 128 MiB，不接受立绘、PSD、脚本或音频；上传后先预览，再启用。",
+        petHelp: "使用 8 列 × 9/11 行的宠物精灵图（pet.json + spritesheet.webp），与 Codex 宠物包格式一致。当前提供内置示例宠物，自定义宠物包上传将在后续版本开放。",
         example: "制作步骤",
         exampleSteps:
             "1. 用参考素材统一 Q 版五官、服饰和配饰。\n2. 分别制作待命、排队、工作、思考、完成、异常、停止、拒绝八种绿幕动作，保持同一机位和人物比例。\n3. 统一视频尺寸，检查循环首尾与动作衔接，再导出 MP4。\n4. 用 avatar.json 登记尺寸和视频文件名，与视频一起放在 ZIP 根目录；上传后预览并确认状态映射。",
@@ -74,10 +74,10 @@ export const personalAvatarMessages: Record<AppLocale, Messages> = {
         title: "Custom assistant avatar",
         custom: "My avatar",
         bundle: "Animation bundle",
-        live2d: "Live2D model",
+        pet: "Pet avatar",
         bundleHelp:
             "Upload a ZIP up to 128 MiB, subject to your account upload quota. Put avatar.json and MP4 clips at the root, including an idle action. Use H.264, consistent dimensions and character placement, and a solid green background for chroma keying. Images, GIFs and single videos are not animation bundles.",
-        live2dHelp: "Upload a rigged Cubism 3/4 runtime ZIP containing one .model3.json, .moc3, PNG textures and optional motion/expression JSON. Maximum 128 MiB. Illustrations, PSDs, scripts and audio are unsupported. Preview before applying.",
+        petHelp: "Uses an 8-column pet sprite sheet (pet.json + spritesheet.webp), compatible with Codex pet packages. A built-in example is available; custom pet uploads are coming later.",
         example: "Creation steps",
         exampleSteps:
             "1. Create a consistent chibi face, clothing and accessories from reference images.\n2. Produce eight green-screen actions: idle, queued, working, thinking, completed, failed, cancelled and rejected. Keep framing and proportions consistent.\n3. Match dimensions and check loop seams and transitions before exporting MP4.\n4. List dimensions and clip filenames in avatar.json; put it with the videos at the ZIP root. Preview and verify state mapping after upload.",
@@ -108,11 +108,10 @@ export const personalAvatarMessages: Record<AppLocale, Messages> = {
         title: "Avatar personnalisé de l’assistant",
         custom: "Mon avatar",
         bundle: "Pack d’animations",
-        live2d: "Modèle Live2D",
+        pet: "Avatar animal",
         bundleHelp:
             "Importez un ZIP de 128 MiB maximum, selon le quota du compte. Placez avatar.json et les MP4 à la racine, avec une animation au repos. Utilisez H.264, des dimensions et une position constantes et un fond vert uni, supprimé à la lecture. Images, GIF et vidéos seules ne sont pas des packs d’animations.",
-        live2dHelp:
-            "ZIP d’exécution Cubism 3/4 avec rig : un .model3.json, .moc3, des textures PNG et des JSON de mouvements ou expressions facultatifs. Maximum 128 MiB. Illustrations, PSD, scripts et audio non pris en charge. Prévisualisez avant d’appliquer.",
+        petHelp: "Utilise une planche de sprites à 8 colonnes (pet.json + spritesheet.webp), compatible avec les paquets de pets Codex. Un exemple intégré est disponible ; l’import de pets personnalisés arrivera plus tard.",
         example: "Étapes de création",
         exampleSteps:
             "1. Harmoniser visage chibi, vêtements et accessoires à partir des références.\n2. Créer huit actions sur fond vert : repos, file, travail, réflexion, réussite, erreur, arrêt et refus. Garder le cadrage et les proportions.\n3. Uniformiser les dimensions, vérifier les boucles et transitions, puis exporter en MP4.\n4. Inscrire dimensions et noms dans avatar.json, avec les vidéos à la racine du ZIP. Vérifier l’aperçu et l’association des états.",
@@ -143,11 +142,10 @@ export const personalAvatarMessages: Record<AppLocale, Messages> = {
         title: "Eigener Assistentenavatar",
         custom: "Mein Avatar",
         bundle: "Animationspaket",
-        live2d: "Live2D-Modell",
+        pet: "Tier-Avatar",
         bundleHelp:
             "ZIP bis 128 MiB hochladen; das Kontingent des Kontos gilt ebenfalls. avatar.json und MP4-Dateien gehören ins Hauptverzeichnis, einschließlich einer Ruheanimation. H.264, gleiche Abmessungen und Position sowie ein einfarbig grüner Hintergrund werden empfohlen. Grün wird bei der Wiedergabe entfernt. Bilder, GIFs und Einzelvideos sind keine Animationspakete.",
-        live2dHelp:
-            "Geriggtes Cubism-3/4-Laufzeit-ZIP mit einer .model3.json, .moc3, PNG-Texturen und optionalen Bewegungs-/Ausdrucks-JSONs. Maximal 128 MiB. Illustrationen, PSDs, Skripte und Audio werden nicht unterstützt. Vor dem Anwenden Vorschau prüfen.",
+        petHelp: "Verwendet ein 8-spaltiges Pet-Sprite-Sheet (pet.json + spritesheet.webp), kompatibel mit Codex-Pet-Paketen. Ein integriertes Beispiel ist verfügbar; eigene Pet-Uploads folgen später.",
         example: "Erstellungsschritte",
         exampleSteps:
             "1. Chibi-Gesicht, Kleidung und Accessoires anhand der Vorlagen vereinheitlichen.\n2. Acht Aktionen vor Grün erstellen: Ruhe, Warteschlange, Arbeit, Denken, Abschluss, Fehler, Stopp und Ablehnung. Bildausschnitt und Proportionen beibehalten.\n3. Abmessungen angleichen, Schleifen und Übergänge prüfen, dann MP4 exportieren.\n4. Abmessungen und Dateinamen in avatar.json eintragen und zusammen mit den Videos ins ZIP-Hauptverzeichnis legen. Vorschau und Statuszuordnung prüfen.",
@@ -178,10 +176,10 @@ export const personalAvatarMessages: Record<AppLocale, Messages> = {
         title: "アシスタントのカスタム外見",
         custom: "自分のアバター",
         bundle: "アニメーションパック",
-        live2d: "Live2D モデル",
+        pet: "ペット",
         bundleHelp:
             "128 MiB 以下の ZIP をアップロードします（アカウントの上限も適用）。ルートに avatar.json と MP4 を置き、待機動作を含めてください。H.264、統一したサイズと位置、単色の緑背景を推奨します。緑背景は再生時に除去されます。画像・GIF・単独動画は直接使用できません。",
-        live2dHelp: "Cubism 3/4 のリグ設定済み実行用 ZIP を使用します。.model3.json 1 個、.moc3、PNG テクスチャ、任意の動作・表情 JSON を含めます。128 MiB 以下。立ち絵・PSD・スクリプト・音声には非対応です。プレビュー後に適用します。",
+        petHelp: "8列のペットスプライトシート（pet.json + spritesheet.webp）を使います。Codex ペットパッケージと互換です。現在は内蔵のサンプルのみで、カスタムパッケージのアップロードは後日対応します。",
         example: "制作手順",
         exampleSteps:
             "1. 参考画像からデフォルメ顔・衣装・装飾を統一。\n2. 待機・待ち行列・作業・思考・完了・エラー・停止・拒否の8動作を緑背景で制作。構図と比率を固定。\n3. サイズを統一し、ループと動作のつながりを確認して MP4 に出力。\n4. avatar.json にサイズとファイル名を記載し、動画と ZIP のルートへ。アップロード後にプレビューと状態の割り当てを確認。",
@@ -212,10 +210,10 @@ export const personalAvatarMessages: Record<AppLocale, Messages> = {
         title: "사용자 도우미 외형",
         custom: "내 아바타",
         bundle: "애니메이션 묶음",
-        live2d: "Live2D 모델",
+        pet: "펫",
         bundleHelp:
             "128 MiB 이하 ZIP을 업로드합니다. 계정 업로드 한도도 적용됩니다. 루트에 avatar.json과 대기 동작을 포함한 MP4를 넣으세요. H.264, 동일한 크기와 인물 위치, 단색 녹색 배경을 권장합니다. 재생기가 녹색을 제거합니다. 이미지, GIF, 단일 영상은 직접 사용할 수 없습니다.",
-        live2dHelp: "리깅된 Cubism 3/4 런타임 ZIP: .model3.json 1개, .moc3, PNG 텍스처와 선택적인 동작·표정 JSON. 최대 128 MiB. 일러스트, PSD, 스크립트, 오디오는 지원하지 않습니다. 미리 본 뒤 적용하세요.",
+        petHelp: "8열 펫 스프라이트 시트(pet.json + spritesheet.webp)를 사용하며 Codex 펫 패키지와 호환됩니다. 현재 내장 예시만 제공하며 사용자 패키지 업로드는 추후 지원합니다.",
         example: "제작 과정",
         exampleSteps:
             "1. 참고 이미지로 SD 얼굴, 의상과 장식을 통일합니다.\n2. 대기, 순서 대기, 작업, 생각, 완료, 오류, 중지, 거절의 녹색 배경 동작 8개를 제작합니다. 구도와 비율을 고정합니다.\n3. 크기를 맞추고 루프와 전환을 확인한 뒤 MP4로 출력합니다.\n4. avatar.json에 크기와 파일명을 적고 영상과 함께 ZIP 루트에 넣습니다. 업로드 후 미리 보기와 상태 연결을 확인합니다.",

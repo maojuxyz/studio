@@ -29,7 +29,7 @@ function Preview() {
     const canvas = useEffectiveCanvasAppearance();
     const preferences = usePersonalAppearancePreferences();
     return (
-        <output data-skin={skin.id} data-avatar={preferences.avatar} data-type={canvas.avatarType} data-bundle={canvas.avatarBundleResourceId} data-name={canvas.agentName} data-scope={canvas.avatarAssetScope ?? "public"} data-entry={canvas.live2dEntry} />
+        <output data-skin={skin.id} data-avatar={preferences.avatar} data-type={canvas.avatarType} data-bundle={canvas.avatarBundleResourceId} data-name={canvas.agentName} data-scope={canvas.avatarAssetScope ?? "public"} data-pet={canvas.petResourceId} />
     );
 }
 
@@ -155,10 +155,10 @@ test("custom uploads keep private URLs, state mapping and account isolation afte
     expect(output.dataset.bundle).not.toBe("private-bundle");
     await account("creator-a");
     await act(async () => {
-        useAppearancePreferencesStore.getState().update("creator-a", { avatar: "custom", customAvatar: { type: "live2d", resourceId: "private-model", entry: "model/avatar.model3.json" } });
+        useAppearancePreferencesStore.getState().update("creator-a", { avatar: "custom", customAvatar: { type: "pet", resourceId: "builtin:yingce" } });
     });
-    expect(output.dataset.type).toBe("live2d");
-    expect(output.dataset.entry).toBe("model/avatar.model3.json");
+    expect(output.dataset.type).toBe("pet");
+    expect(output.dataset.pet).toBe("builtin:yingce");
     expect(output.dataset.scope).toBe("personal");
     await account(null);
     expect(output.dataset.scope).toBe("public");
@@ -167,7 +167,8 @@ test("custom uploads keep private URLs, state mapping and account isolation afte
 test("custom avatar preferences reject unowned URL inputs, missing uploads and invalid clip names", () => {
     const update = useAppearancePreferencesStore.getState().update;
     expect(() => update("creator-a", { avatar: "custom" })).toThrow();
-    expect(() => update("creator-a", { customAvatar: { type: "live2d", resourceId: "model", entry: "../avatar.model3.json" } })).toThrow();
+    expect(() => update("creator-a", { customAvatar: { type: "pet", resourceId: "builtin:../evil" } })).toThrow();
+    expect(() => update("creator-a", { customAvatar: { type: "pet", resourceId: "yingce" } })).toThrow();
     expect(() => update("creator-a", { customAvatar: { type: "bundle", resourceId: "https://other.example/avatar" } })).toThrow();
     expect(() => update("creator-a", { customAvatar: { type: "bundle", resourceId: "private-bundle", clipStates: { idle: "../video" } } })).toThrow();
 });

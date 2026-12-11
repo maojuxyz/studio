@@ -25,9 +25,6 @@ func TestAppearanceRoutesAreRegistered(t *testing.T) {
 	wanted := map[string]bool{
 		"GET /api/public/appearance/updates/:id":              false,
 		"GET /api/admin/settings/appearance/updates/:id":      false,
-		"POST /api/admin/settings/appearance/live2d":          false,
-		"GET /api/admin/settings/appearance/live2d/:id/*file": false,
-		"GET /api/public/appearance/live2d/:id/*file":         false,
 		"POST /api/admin/settings/appearance/avatar-bundles":  false,
 		"GET /api/admin/settings/appearance/avatar/:id/*file": false,
 		"GET /api/public/appearance/avatar/:id/*file":         false,

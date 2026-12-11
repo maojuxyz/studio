@@ -5,9 +5,18 @@ import { useReducedMotion } from "motion/react";
 import { useTranslation } from "react-i18next";
 
 import { AgentAvatarVideo } from "@/components/canvas/agent-avatar-video";
-import { Live2DAvatar } from "@/components/canvas/live2d-avatar";
-import { AGENT_AVATAR_STATES, DEFAULT_CANVAS_APPEARANCE, agentAvatarClipForState, isAgentAvatarBundleManifest, suggestedAgentAvatarClipStates, type AgentAvatarBundleManifest, type AgentAvatarState } from "@/lib/canvas/agent-appearance";
-import { agentAvatarBundleFileURL, live2DModelURL, uploadAgentAvatarBundle, uploadLive2D } from "@/services/api/appearance";
+import { PetSpriteAvatar } from "@/components/canvas/pet-sprite-avatar";
+import {
+    AGENT_AVATAR_STATES,
+    BUILTIN_PET_RESOURCE_ID,
+    DEFAULT_CANVAS_APPEARANCE,
+    agentAvatarClipForState,
+    isAgentAvatarBundleManifest,
+    suggestedAgentAvatarClipStates,
+    type AgentAvatarBundleManifest,
+    type AgentAvatarState,
+} from "@/lib/canvas/agent-appearance";
+import { agentAvatarBundleFileURL, petPackageBaseURL, uploadAgentAvatarBundle } from "@/services/api/appearance";
 import { useAppearancePreferencesStore, type PersonalAssistantAvatar } from "@/stores/use-appearance-preferences-store";
 import { useUserStore } from "@/stores/use-user-store";
 
@@ -81,9 +90,9 @@ export function PersonalAvatarDialog({ userId, onClose }: { userId: string; onCl
 
     const clip = manifest ? agentAvatarClipForState({ ...DEFAULT_CANVAS_APPEARANCE, avatarClipStates: selected?.clipStates }, state, manifest) : "";
     const mediaURL = manifest && clip ? agentAvatarBundleFileURL(resourceId, manifest.clips[clip], "personal") : "";
-    const modelURL = type === "live2d" && selected?.entry ? live2DModelURL(resourceId, selected.entry, "personal") : "";
-    const previewURL = mediaURL || modelURL;
-    const ready = Boolean(previewURL && previewURL === readyURL && !error && !loading);
+    const previewURL = mediaURL;
+    const petBaseURL = type === "pet" && selected ? petPackageBaseURL(selected.resourceId, "personal") : "";
+    const ready = type === "pet" ? Boolean(selected && readyURL === selected.resourceId && !error) : Boolean(previewURL && previewURL === readyURL && !error && !loading);
 
     async function upload(file?: File) {
         if (!file || uploading) return;
@@ -94,10 +103,11 @@ export function PersonalAvatarDialog({ userId, onClose }: { userId: string; onCl
         setUploading(true);
         setError("");
         try {
-            const next: PersonalAssistantAvatar =
-                type === "bundle"
-                    ? await uploadAgentAvatarBundle(file, "personal").then((bundle) => ({ type: "bundle", resourceId: bundle.resourceId, clipStates: suggestedAgentAvatarClipStates(bundle.manifest) }))
-                    : await uploadLive2D(file, "personal").then((model) => ({ type: "live2d", ...model }));
+            const next: PersonalAssistantAvatar = await uploadAgentAvatarBundle(file, "personal").then((bundle) => ({
+                type: "bundle",
+                resourceId: bundle.resourceId,
+                clipStates: suggestedAgentAvatarClipStates(bundle.manifest),
+            }));
             if (!mounted.current) return;
             setDraft(next);
             setReadyURL("");
@@ -143,14 +153,16 @@ export function PersonalAvatarDialog({ userId, onClose }: { userId: string; onCl
                     disabled={uploading}
                     options={[
                         { value: "bundle", label: t("personalAvatar.bundle") },
-                        { value: "live2d", label: t("personalAvatar.live2d") },
+                        { value: "pet", label: t("personalAvatar.pet") },
                     ]}
                     onChange={(next) => {
                         setType(next);
+                        if (next === "pet" && draft?.type !== "pet") setDraft({ type: "pet", resourceId: BUILTIN_PET_RESOURCE_ID });
                         setError("");
+                        setReadyURL("");
                     }}
                 />
-                <p className="text-sm leading-6 text-foreground/80">{t(type === "bundle" ? "personalAvatar.bundleHelp" : "personalAvatar.live2dHelp")}</p>
+                <p className="text-sm leading-6 text-foreground/80">{t(type === "bundle" ? "personalAvatar.bundleHelp" : "personalAvatar.petHelp")}</p>
                 {type === "bundle" ? (
                     <Collapse
                         size="small"
@@ -171,21 +183,25 @@ export function PersonalAvatarDialog({ userId, onClose }: { userId: string; onCl
                         ]}
                     />
                 ) : null}
-                <input
-                    ref={input}
-                    type="file"
-                    accept=".zip,application/zip"
-                    className="hidden"
-                    aria-label={t("personalAvatar.choose")}
-                    onChange={(event) => {
-                        const file = event.target.files?.[0];
-                        event.currentTarget.value = "";
-                        void upload(file);
-                    }}
-                />
-                <Button icon={<Upload className="size-4" />} loading={uploading} disabled={uploading} onClick={() => input.current?.click()}>
-                    {t("personalAvatar.choose")}
-                </Button>
+                {type === "pet" ? null : (
+                    <>
+                        <input
+                            ref={input}
+                            type="file"
+                            accept=".zip,application/zip"
+                            className="hidden"
+                            aria-label={t("personalAvatar.choose")}
+                            onChange={(event) => {
+                                const file = event.target.files?.[0];
+                                event.currentTarget.value = "";
+                                void upload(file);
+                            }}
+                        />
+                        <Button icon={<Upload className="size-4" />} loading={uploading} disabled={uploading} onClick={() => input.current?.click()}>
+                            {t("personalAvatar.choose")}
+                        </Button>
+                    </>
+                )}
                 {selected ? (
                     <div className="relative mx-auto h-[280px] w-full max-w-[320px] overflow-hidden rounded-lg border border-border bg-surface-hover" aria-label={t("personalAvatar.title")}>
                         {loading ? (
@@ -202,7 +218,7 @@ export function PersonalAvatarDialog({ userId, onClose }: { userId: string; onCl
                                 onError={() => setError(t("personalAvatar.previewError"))}
                             />
                         ) : null}
-                        {modelURL && !error ? <Live2DAvatar key={`${modelURL}:${attempt}`} url={modelURL} width={280} height={280} reducedMotion={reducedMotion} renderPriority={2} onReady={() => setReadyURL(modelURL)} onError={setError} /> : null}
+                        {type === "pet" && selected ? <PetSpriteAvatar baseURL={petBaseURL} state={state} width={280} height={280} reducedMotion={reducedMotion} onReady={() => setReadyURL(selected.resourceId)} onError={setError} /> : null}
                     </div>
                 ) : null}
                 {manifest && selected ? (

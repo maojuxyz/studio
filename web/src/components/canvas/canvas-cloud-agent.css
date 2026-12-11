@@ -2956,14 +2956,12 @@ summary.agent-tool-step:hover {
     backdrop-filter: blur(10px);
 }
 
-.canvas-agent-launcher.canvas-agent-launcher-live2d,
 .canvas-agent-launcher.is-loading {
     padding: 0;
     border-radius: var(--radius-lg);
     box-shadow: none;
 }
 
-.canvas-agent-launcher-live2d::before,
 .canvas-agent-launcher.is-loading::before {
     display: none;
 }
@@ -2973,6 +2971,25 @@ summary.agent-tool-step:hover {
     overflow: visible;
     border-radius: 12px;
     box-shadow: none;
+}
+
+.canvas-agent-launcher.canvas-agent-launcher-pet {
+    position: fixed;
+    overflow: visible;
+    padding: 0;
+    border-radius: 12px;
+    box-shadow: none;
+}
+
+.canvas-agent-launcher-pet::before {
+    display: none;
+}
+
+.canvas-agent-launcher-pet > span,
+.canvas-agent-launcher-pet > span > canvas {
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
 }
 
 .canvas-agent-launcher-media::before {

@@ -5,12 +5,12 @@ export type CanvasAppearance = {
     welcomeTitle: string;
     welcomeDescription: string;
     inputPlaceholder: string;
-    avatarType: "orb" | "live2d" | "bundle";
+    avatarType: "orb" | "bundle" | "pet";
     avatarAssetScope?: "personal";
-    live2dResourceId: string;
-    live2dEntry: string;
     avatarBundleResourceId: string;
     avatarClipStates?: Partial<Record<AgentAvatarState, string>>;
+    /** 宠物精灵图资源：内置包使用 `builtin:<slug>`，上传包使用资源 ID。 */
+    petResourceId: string;
     avatarHeight: number;
 };
 
@@ -33,6 +33,54 @@ export type AgentAvatarBundleManifest = {
     height: number;
     clips: Record<string, string>;
 };
+
+/** 与 Codex 宠物一致的 8 列精灵图；行数由 spriteVersionNumber 决定（v1=9 行，v2=11 行）。 */
+export const PET_SPRITE_COLUMNS = 8;
+export const BUILTIN_PET_RESOURCE_ID = "builtin:yingce";
+
+export type AgentPetManifest = {
+    id: string;
+    displayName?: string;
+    description?: string;
+    spriteVersionNumber?: number;
+    spritesheetPath?: string;
+    frameMs?: number;
+    stateRows?: Partial<Record<AgentAvatarState, number>>;
+    author?: string;
+    authorUrl?: string;
+    license?: string;
+    licenseUrl?: string;
+    sourceUrl?: string;
+};
+
+/** Codex v1 标准行：待命、右行、左行、挥手、跳跃、失败、等待、工作、审视。 */
+export const DEFAULT_PET_STATE_ROWS: Record<AgentAvatarState, number> = {
+    idle: 0,
+    queued: 6,
+    running: 7,
+    waiting_approval: 6,
+    waiting_user: 6,
+    completed: 3,
+    failed: 5,
+    cancelled: 4,
+    rejected: 5,
+};
+
+export function isAgentPetManifest(value: unknown): value is AgentPetManifest {
+    if (typeof value !== "object" || value === null) return false;
+    const manifest = value as Record<string, unknown>;
+    if (typeof manifest.id !== "string" || !/^[A-Za-z0-9_-]{1,64}$/.test(manifest.id)) return false;
+    if (manifest.spritesheetPath !== undefined && (typeof manifest.spritesheetPath !== "string" || !/^[A-Za-z0-9._-]{1,124}\.webp$/i.test(manifest.spritesheetPath))) return false;
+    if (manifest.spriteVersionNumber !== undefined && manifest.spriteVersionNumber !== 1 && manifest.spriteVersionNumber !== 2) return false;
+    if (manifest.frameMs !== undefined && (!Number.isFinite(manifest.frameMs) || (manifest.frameMs as number) < 40 || (manifest.frameMs as number) > 400)) return false;
+    return true;
+}
+
+export function petRowForState(manifest: AgentPetManifest, state: AgentAvatarState) {
+    const rows = manifest.spriteVersionNumber === 2 ? 11 : 9;
+    const row = manifest.stateRows?.[state] ?? DEFAULT_PET_STATE_ROWS[state];
+    return Math.max(0, Math.min(rows - 1, row));
+}
 
 export const DEFAULT_AGENT_AVATAR_CLIP_STATES: Record<AgentAvatarState, string> = {
     idle: "idle",
@@ -93,9 +141,8 @@ export const DEFAULT_CANVAS_APPEARANCE: CanvasAppearance = {
     welcomeDescription: "从一个想法开始，和{agentName}一起创作。",
     inputPlaceholder: "输入操作指导；用 @ 引用画布节点，用 / 或 、 引用 Skills",
     avatarType: "bundle",
-    live2dResourceId: "",
-    live2dEntry: "",
     avatarBundleResourceId: "",
+    petResourceId: "",
     avatarClipStates: {
         idle: "idle",
         queued: "sleep_loop",

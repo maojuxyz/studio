@@ -59,17 +59,6 @@ export const koKR: DeepStringRecord<typeof zhCN> = {
         moreActions: "더 많은 작업",
         more: "더 보기",
     },
-    live2d: {
-        coreLoadFailed: "Live2D 런타임을 불러오지 못했습니다. 배포본에 Cubism Core가 포함되어 있고 정적 리소스에 접근할 수 있는지 확인한 후 다시 시도하세요",
-        renderFailed: "Live2D 렌더링에 실패하여 기본 아바타로 되돌렸습니다",
-        renderFailedWithDetail: "Live2D 렌더링 실패: {{detail}}. 기본 아바타로 되돌렸습니다",
-        contextLost: "Live2D 렌더링 컨텍스트가 손실되어 기본 아바타로 되돌렸습니다",
-        loadTimeout: "Live2D 로딩 시간이 초과되었습니다. 모델과 네트워크를 확인한 후 다시 시도하세요",
-        unsupportedRuntime: "지원하지 않는 Live2D 모델 런타임입니다",
-        invalidSize: "Live2D 모델 크기가 올바르지 않습니다",
-        loadFailed: "Live2D를 불러오지 못했습니다",
-        loading: "Live2D 모델을 불러오는 중",
-    },
     textLease: {
         remoteTyping: "다른 창에서 입력 중",
         typing: "입력 중",

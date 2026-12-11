@@ -59,17 +59,6 @@ export const jaJP: DeepStringRecord<typeof zhCN> = {
         moreActions: "その他の操作",
         more: "その他",
     },
-    live2d: {
-        coreLoadFailed: "Live2D ランタイムを読み込めませんでした。ビルドに Cubism Core が含まれ、静的リソースにアクセスできることを確認してから再試行してください",
-        renderFailed: "Live2D の描画に失敗したため、既定のアバターに戻しました",
-        renderFailedWithDetail: "Live2D の描画に失敗しました：{{detail}}。既定のアバターに戻しました",
-        contextLost: "Live2D の描画コンテキストが失われたため、既定のアバターに戻しました",
-        loadTimeout: "Live2D の読み込みがタイムアウトしました。モデルとネットワークを確認して再試行してください",
-        unsupportedRuntime: "サポートされていない Live2D モデルランタイムです",
-        invalidSize: "Live2D モデルのサイズが無効です",
-        loadFailed: "Live2D を読み込めませんでした",
-        loading: "Live2D モデルを読み込み中",
-    },
     textLease: {
         remoteTyping: "別のウィンドウで入力中",
         typing: "入力中",

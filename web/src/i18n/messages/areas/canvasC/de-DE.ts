@@ -59,17 +59,6 @@ export const deDE: DeepStringRecord<typeof zhCN> = {
         moreActions: "Weitere Aktionen",
         more: "Mehr",
     },
-    live2d: {
-        coreLoadFailed: "Die Live2D-Laufzeit konnte nicht geladen werden. Stellen Sie sicher, dass der Build Cubism Core enthält und statische Ressourcen erreichbar sind, und versuchen Sie es erneut.",
-        renderFailed: "Live2D-Rendering fehlgeschlagen. Es wird wieder der Standard-Avatar verwendet.",
-        renderFailedWithDetail: "Live2D-Rendering fehlgeschlagen: {{detail}}. Es wird wieder der Standard-Avatar verwendet.",
-        contextLost: "Der Live2D-Renderkontext ging verloren. Es wird wieder der Standard-Avatar verwendet.",
-        loadTimeout: "Zeitüberschreitung beim Laden von Live2D. Prüfen Sie Modell und Netzwerk und versuchen Sie es erneut.",
-        unsupportedRuntime: "Nicht unterstützte Live2D-Modelllaufzeit",
-        invalidSize: "Ungültige Live2D-Modellgröße",
-        loadFailed: "Live2D konnte nicht geladen werden",
-        loading: "Live2D-Modell wird geladen",
-    },
     textLease: {
         remoteTyping: "In einem anderen Fenster wird getippt",
         typing: "Wird getippt",

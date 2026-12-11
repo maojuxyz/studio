@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Alert, App, Button, Form, Input, InputNumber, Radio, Select } from "antd";
-import { ExternalLink, Upload } from "lucide-react";
+import { Upload } from "lucide-react";
 import { useReducedMotion } from "motion/react";
-import { Live2DAvatar } from "@/components/canvas/live2d-avatar";
+import { PetSpriteAvatar } from "@/components/canvas/pet-sprite-avatar";
 import { AgentOrb } from "@/components/ui/agent-orb";
 import {
     AGENT_AVATAR_STATES,
+    BUILTIN_PET_RESOURCE_ID,
     DEFAULT_AGENT_AVATAR_CLIP_STATES,
     agentAvatarClipForState,
     agentCopy,
@@ -15,23 +16,19 @@ import {
     type AgentAvatarState,
     type CanvasAppearance,
 } from "@/lib/canvas/agent-appearance";
-import { agentAvatarBundleFileURL, live2DModelURL, uploadAgentAvatarBundle, uploadLive2D } from "@/services/api/appearance";
+import { agentAvatarBundleFileURL, petPackageBaseURL, uploadAgentAvatarBundle } from "@/services/api/appearance";
 import { AgentAvatarVideo } from "@/components/canvas/agent-avatar-video";
 
 export function CanvasAppearanceEditor({ value, onChange, disabled, onUploading }: { value: CanvasAppearance; onChange: (value: CanvasAppearance) => void; disabled: boolean; onUploading: (value: boolean) => void }) {
     const { message } = App.useApp();
     const reducedMotion = useReducedMotion() ?? false;
-    const input = useRef<HTMLInputElement>(null);
     const bundleInput = useRef<HTMLInputElement>(null);
     const [uploading, setUploading] = useState(false);
-    const [readyURL, setReadyURL] = useState("");
-    const [error, setError] = useState("");
     const [attempt, setAttempt] = useState(0);
     const [bundleManifest, setBundleManifest] = useState<AgentAvatarBundleManifest | null>(null);
     const [bundleLoading, setBundleLoading] = useState(false);
     const [bundleError, setBundleError] = useState("");
     const [selectedAvatarState, setSelectedAvatarState] = useState<AgentAvatarState>("idle");
-    const url = value.live2dResourceId ? live2DModelURL(value.live2dResourceId, value.live2dEntry, "admin") : "";
     const bundleID = value.avatarBundleResourceId;
     const bundleManifestURL = bundleID ? agentAvatarBundleFileURL(bundleID, "avatar.json", "admin") : "/doll/avatar.json";
     const previewClip = bundleManifest ? agentAvatarClipForState(value, selectedAvatarState, bundleManifest) : "";
@@ -59,27 +56,6 @@ export function CanvasAppearanceEditor({ value, onChange, disabled, onUploading 
         })();
         return () => controller.abort();
     }, [value.avatarType, bundleManifestURL, attempt]);
-    async function upload(file?: File) {
-        if (!file) return;
-        if (!file.name.toLowerCase().endsWith(".zip") || file.size > 128 * 1024 * 1024) {
-            message.error("请选择不超过 128 MiB 的 Live2D ZIP");
-            return;
-        }
-        setUploading(true);
-        onUploading(true);
-        setError("");
-        try {
-            const model = await uploadLive2D(file);
-            setReadyURL("");
-            change({ live2dResourceId: model.resourceId, live2dEntry: model.entry, avatarType: "orb" });
-            message.success("导入成功，请预览后选择 Live2D，并点击页面顶部保存");
-        } catch (cause) {
-            message.error(cause instanceof Error ? cause.message : "模型导入失败");
-        } finally {
-            setUploading(false);
-            onUploading(false);
-        }
-    }
     async function uploadBundle(file?: File) {
         if (!file) return;
         if (!file.name.toLowerCase().endsWith(".zip") || file.size > 128 * 1024 * 1024) {
@@ -135,16 +111,24 @@ export function CanvasAppearanceEditor({ value, onChange, disabled, onUploading 
                     disabled={disabled || uploading}
                     options={[
                         { label: "默认动态球", value: "orb" },
-                        { label: "Live2D", value: "live2d", disabled: !url || readyURL !== url },
                         { label: "状态动画包", value: "bundle" },
+                        { label: "宠物精灵图", value: "pet" },
                     ]}
                     onChange={(event) => {
                         const type = event.target.value;
-                        change(type === "bundle" ? { avatarType: type, avatarClipStates: value.avatarClipStates || DEFAULT_AGENT_AVATAR_CLIP_STATES } : { avatarType: type });
+                        if (type === "bundle") change({ avatarType: type, avatarClipStates: value.avatarClipStates || DEFAULT_AGENT_AVATAR_CLIP_STATES });
+                        else if (type === "pet") change({ avatarType: type, petResourceId: value.petResourceId || BUILTIN_PET_RESOURCE_ID });
+                        else change({ avatarType: type });
                     }}
                 />
-                {value.avatarType === "live2d" ? (
-                    <p className="text-sm text-foreground/60">上传有授权的 Cubism 3/4 运行时 ZIP：一个 model3.json、moc3、PNG 纹理及可选动作/表情 JSON。首期不支持音频、旧版模型和编辑工程。模型会发送到浏览器，无法保证防下载。</p>
+                {value.avatarType === "pet" ? (
+                    <div className="grid gap-2">
+                        <p className="text-sm text-foreground/60">使用 8 列 × 9/11 行的宠物精灵图（pet.json + spritesheet.webp），与 Codex 宠物包格式一致；内置示例为本项目自有形象。上传自定义宠物包将在后续版本开放。</p>
+                        <label className="flex items-center gap-3 text-sm">
+                            预览状态
+                            <Select aria-label="宠物预览状态" className="min-w-[140px]" value={selectedAvatarState} options={AGENT_AVATAR_STATES.map(({ id, label }) => ({ value: id, label }))} onChange={setSelectedAvatarState} />
+                        </label>
+                    </div>
                 ) : null}
                 {value.avatarType === "bundle" ? (
                     <div className="grid gap-3">
@@ -225,73 +209,14 @@ export function CanvasAppearanceEditor({ value, onChange, disabled, onUploading 
                     </div>
                 ) : null}
 
-                <div className="grid gap-2 text-sm">
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                        <span className="text-foreground/60">参考资料</span>
-                        <a href="https://www.live2d.com/en/learn/sample/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline underline-offset-4">
-                            官方示例模型库
-                            <ExternalLink className="size-3.5" aria-hidden="true" />
-                            <span className="sr-only">（在新标签页打开）</span>
-                        </a>
-                        <a href="https://docs.live2d.com/en/cubism-sdk-manual/cubism-sdk-for-web/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline underline-offset-4">
-                            Cubism Web SDK 文档
-                            <ExternalLink className="size-3.5" aria-hidden="true" />
-                            <span className="sr-only">（在新标签页打开）</span>
-                        </a>
-                    </div>
-                    <p className="text-xs text-foreground/60">下载前请确认素材授权；官方原始包需按上述要求整理为运行时 ZIP，不能直接整包导入。</p>
-                </div>
-                <input
-                    ref={input}
-                    type="file"
-                    accept=".zip,application/zip"
-                    className="hidden"
-                    onChange={(event) => {
-                        void upload(event.target.files?.[0]);
-                        event.currentTarget.value = "";
-                    }}
-                />
-                <div className="flex flex-wrap gap-2">
-                    <Button icon={<Upload className="size-4" />} loading={uploading} disabled={disabled} onClick={() => input.current?.click()}>
-                        导入 Live2D 模型（最大 128 MiB）
-                    </Button>
-                    {url ? (
-                        <Button
-                            disabled={disabled || uploading}
-                            onClick={() => {
-                                change({ avatarType: "orb", live2dResourceId: "", live2dEntry: "" });
-                                setError("");
-                            }}
-                        >
-                            移除模型引用
-                        </Button>
-                    ) : null}
-                </div>
                 <label className="flex items-center gap-3 text-sm">
                     形象高度
                     <InputNumber aria-label="形象高度" min={120} max={360} value={value.avatarHeight} disabled={disabled || uploading} onChange={(height) => height !== null && change({ avatarHeight: height })} />
                     px
                 </label>
                 <div className="grid justify-items-center gap-3 rounded-xl border border-border bg-background p-5" aria-label="Agent 形象预览">
-                    {url ? (
-                        <Live2DAvatar
-                            key={`${url}-${attempt}`}
-                            url={url}
-                            width={Math.round(value.avatarHeight * 0.75)}
-                            height={value.avatarHeight}
-                            reducedMotion={reducedMotion}
-                            fallback={<AgentOrb size={60} color="#7164f6" />}
-                            // 预览期间由预览框独占 Live2D 渲染，悬浮入口临时显示默认球。
-                            renderPriority={1}
-                            onReady={() => {
-                                setReadyURL(url);
-                                setError("");
-                            }}
-                            onError={(reason) => {
-                                setReadyURL("");
-                                setError(reason);
-                            }}
-                        />
+                    {value.avatarType === "pet" && value.petResourceId ? (
+                        <PetSpriteAvatar baseURL={petPackageBaseURL(value.petResourceId, "admin")} state={selectedAvatarState} width={Math.round(value.avatarHeight * (192 / 208))} height={value.avatarHeight} reducedMotion={reducedMotion} />
                     ) : value.avatarType === "bundle" && previewBundleURL && bundleManifest ? (
                         <div
                             className="relative mx-auto overflow-hidden"
@@ -307,28 +232,7 @@ export function CanvasAppearanceEditor({ value, onChange, disabled, onUploading 
                     )}
                     <strong>{agentCopy(value.welcomeTitle, value.agentName)}</strong>
                     <p className="text-sm text-foreground/60">{agentCopy(value.welcomeDescription, value.agentName)}</p>
-                    {url ? <small>{readyURL === url ? "预览已就绪，可选择 Live2D 并保存启用" : "等待模型预览就绪"}</small> : null}
                 </div>
-                {error ? (
-                    <Alert
-                        type="warning"
-                        showIcon
-                        title="Live2D 暂不可用"
-                        description={error}
-                        action={
-                            <Button
-                                size="small"
-                                onClick={() => {
-                                    setError("");
-                                    setAttempt((n) => n + 1);
-                                }}
-                            >
-                                重试
-                            </Button>
-                        }
-                    />
-                ) : null}
-                <p className="text-xs text-foreground/60">项目已内置 Cubism Core，无需另行安装。使用前仍需确认 Live2D SDK 及模型素材的适用授权。未启用的导入包可在资源管理中清理。</p>
             </div>
         </div>
     );

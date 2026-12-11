@@ -59,17 +59,6 @@ export const enUS: DeepStringRecord<typeof zhCN> = {
         moreActions: "More actions",
         more: "More",
     },
-    live2d: {
-        coreLoadFailed: "Failed to load the Live2D runtime. Make sure the build includes Cubism Core and static assets are reachable, then try again.",
-        renderFailed: "Live2D rendering failed. Switched back to the default avatar.",
-        renderFailedWithDetail: "Live2D rendering failed: {{detail}}. Switched back to the default avatar.",
-        contextLost: "Lost the Live2D rendering context. Switched back to the default avatar.",
-        loadTimeout: "Live2D timed out while loading. Check the model and your network, then try again.",
-        unsupportedRuntime: "Unsupported Live2D model runtime",
-        invalidSize: "Invalid Live2D model size",
-        loadFailed: "Failed to load Live2D",
-        loading: "Loading Live2D model",
-    },
     textLease: {
         remoteTyping: "Typing in another window",
         typing: "Typing",

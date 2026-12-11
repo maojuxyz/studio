@@ -143,13 +143,6 @@ export function updateAnnouncementPreviewURL(resourceId: string) {
     return `${apiBaseURL.replace(/\/$/, "")}/admin/settings/appearance/updates/${encodeURIComponent(resourceId)}`;
 }
 
-export async function uploadLive2D(file: File, scope: "admin" | "personal" = "admin") {
-    const body = new FormData();
-    body.append("file", file);
-    const result = await http.post<{ model: { resourceId: string; entry: string } }>(`${appearanceEndpoint(scope)}/live2d`, body);
-    return result.model;
-}
-
 export async function uploadAgentAvatarBundle(file: File, scope: "admin" | "personal" = "admin") {
     const body = new FormData();
     body.append("file", file);
@@ -168,6 +161,17 @@ export function agentAvatarBundleFileURL(resourceId: string, file: string, scope
     return `${apiBaseURL.replace(/\/$/, "")}${appearanceEndpoint(scope)}/avatar/${encodeURIComponent(resourceId)}/${encodeURIComponent(file)}${query}`;
 }
 
-export function live2DModelURL(resourceId: string, entry: string, scope: AppearanceAssetScope = "public") {
-    return `${apiBaseURL.replace(/\/$/, "")}${appearanceEndpoint(scope)}/live2d/${encodeURIComponent(resourceId)}/${entry.split("/").map(encodeURIComponent).join("/")}`;
+/**
+ * 宠物包目录。内置包（`builtin:<slug>`）从静态目录读取，上传包走 appearance 资源接口。
+ * 返回值带结尾斜杠，调用方直接拼接 `pet.json` 和精灵图文件名。
+ */
+export function petPackageBaseURL(resourceId: string, scope: AppearanceAssetScope = "public") {
+    if (!resourceId) return "";
+    if (resourceId.startsWith("builtin:")) {
+        const slug = resourceId.slice("builtin:".length);
+        if (!/^[a-z0-9-]{1,64}$/.test(slug)) return "";
+        const base = (import.meta.env?.BASE_URL as string | undefined) || "/";
+        return `${base}avatars/pets/${slug}/`;
+    }
+    return `${apiBaseURL.replace(/\/$/, "")}${appearanceEndpoint(scope)}/pets/${encodeURIComponent(resourceId)}/`;
 }

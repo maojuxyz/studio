@@ -58,17 +58,6 @@ export const zhCN = {
         moreActions: "更多操作",
         more: "更多",
     },
-    live2d: {
-        coreLoadFailed: "Live2D 运行库加载失败，请确认部署产物包含 Cubism Core 且静态资源可访问后重试",
-        renderFailed: "Live2D 渲染失败，已回退默认形象",
-        renderFailedWithDetail: "Live2D 渲染失败：{{detail}}，已回退默认形象",
-        contextLost: "Live2D 渲染上下文丢失，已回退默认形象",
-        loadTimeout: "Live2D 加载超时，请检查模型和网络后重试",
-        unsupportedRuntime: "不支持的 Live2D 模型运行时",
-        invalidSize: "Live2D 模型尺寸无效",
-        loadFailed: "Live2D 加载失败",
-        loading: "正在加载 Live2D 模型",
-    },
     textLease: {
         remoteTyping: "其他窗口正在输入",
         typing: "正在输入",

@@ -6,7 +6,7 @@ import { clampAgentLauncherPosition, moveAgentLauncher, restoreAgentLauncherPosi
 const viewport = { width: 1280, height: 800 };
 const start = { right: 20, bottom: 20 };
 
-test("Live2D bounds use actual rectangular dimensions when restoring and dragging", () => {
+test("large avatar bounds use actual rectangular dimensions when restoring and dragging", () => {
     const size = { width: 180, height: 240 };
     const small = { width: 320, height: 400 };
     expect(restoreAgentLauncherPosition('{"right":999,"bottom":999}', small, size)).toEqual({ right: 120, bottom: 140 });

@@ -16,8 +16,8 @@ import { matchPath, useLocation } from "react-router";
 import { workspacePagePath } from "@/lib/workspace-routes";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
-import { Live2DAvatar } from "./live2d-avatar";
-import { agentAvatarBundleFileURL, live2DModelURL } from "@/services/api/appearance";
+import { PetSpriteAvatar } from "./pet-sprite-avatar";
+import { agentAvatarBundleFileURL, petPackageBaseURL } from "@/services/api/appearance";
 import { AgentAvatarVideo } from "@/components/canvas/agent-avatar-video";
 import { useThemePack } from "@/themes/use-theme-pack";
 import { AgentOrb, agentOrbStateForAvatar } from "@/components/ui/agent-orb";
@@ -47,7 +47,7 @@ import { CanvasAgentVideoApprovalSettings } from "./canvas-agent-video-approval-
 import { extractAgentReplyOptions, type AgentReplyOptions } from "@/lib/canvas/agent-reply-options";
 import type { ApprovalState } from "./canvas-cloud-agent-events";
 
-// hidden 为 true 时入口保持挂载但不显示：Live2D 模型加载开销大，面板开合不能卸载它，
+// hidden 为 true 时入口保持挂载但不显示：形象加载开销大，面板开合不能卸载它，
 // 否则每次重新挂载都要重新下载模型并重建渲染上下文。隐藏期间形象动画暂停。
 // props 都是基本值或稳定回调，memo 后面板输入、流式输出都不会带着它重渲染。
 export const AgentLauncher = memo(function AgentLauncher({
@@ -73,7 +73,7 @@ export const AgentLauncher = memo(function AgentLauncher({
     const pack = useThemePack();
     const { avatar: avatarPreference } = usePersonalAppearancePreferences();
     const themeCapsule = avatarPreference === "site" && pack?.launcher?.defaultForm === "capsule" && appearance.avatarType === "bundle" && !appearance.avatarBundleResourceId && appearance.avatarAssetScope !== "personal";
-    const live = appearance.avatarType === "live2d" && Boolean(appearance.live2dResourceId && appearance.live2dEntry);
+    const pet = appearance.avatarType === "pet" && Boolean(appearance.petResourceId);
     const avatarState = agentAvatarStateForRunStatus(status);
     const assetScope = appearance.avatarAssetScope ?? "public";
     const bundleManifestURL = appearance.avatarBundleResourceId ? agentAvatarBundleFileURL(appearance.avatarBundleResourceId, "avatar.json", assetScope, appearanceRevision) : "/doll/avatar.json";
@@ -111,7 +111,7 @@ export const AgentLauncher = memo(function AgentLauncher({
     const [mediaError, setMediaError] = useState(false);
     const [readyBundleURL, setReadyBundleURL] = useState("");
     useEffect(() => setMediaError(false), [mediaURL]);
-    const [live2DError, setLive2DError] = useState("");
+    const [petError, setPetError] = useState("");
     const [viewport, setViewport] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }));
     useEffect(() => {
         const resize = () => setViewport({ width: window.innerWidth, height: window.innerHeight });
@@ -134,8 +134,8 @@ export const AgentLauncher = memo(function AgentLauncher({
     // 动作切换保留上一帧，只在首次加载或更换动画包时展示占位。
     const avatarLoading = !collapsed && (bundleManifestLoading || !appearanceResolved || (media && readyBundleURL !== bundleManifestURL));
     const showBuiltinPoster = appearanceResolved && !collapsed && appearance.avatarType === "bundle" && !appearance.avatarBundleResourceId && (bundleManifestLoading || media);
-    const aspectRatio = live ? 0.75 : bundleManifest ? bundleManifest.width / bundleManifest.height : appearance.avatarType === "bundle" ? 480 / 432 : 1;
-    const largeAvatar = live || media || bundleManifestLoading;
+    const aspectRatio = pet ? 192 / 208 : bundleManifest ? bundleManifest.width / bundleManifest.height : appearance.avatarType === "bundle" ? 480 / 432 : 1;
+    const largeAvatar = pet || media || bundleManifestLoading;
     const pathname = workspacePagePath(useLocation().pathname);
     const inCanvasEditor = Boolean(matchPath("/canvas/:id", pathname));
     // 正文距右边缘 20px，额外留出滚动条和拖动热区。
@@ -143,7 +143,7 @@ export const AgentLauncher = memo(function AgentLauncher({
     const compactOrb = themeCapsule && !capsule;
     const capsuleText = `问${appearance.agentName}`;
     const minRight = matchPath("/admin/channels", pathname) ? 44 : 0;
-    // 收起后只留小圆球入口：不加载 Live2D / 动画，也不挡画布。位置以右下角为锚点，收起展开不跳位。
+    // 收起后只留小圆球入口：不加载形象 / 动画，也不挡画布。位置以右下角为锚点，收起展开不跳位。
     const keepsAvatarSize = largeAvatar && !collapsed;
     const height = capsule ? 40 : compactOrb ? 48 : collapsed ? AGENT_LAUNCHER_COLLAPSED_SIZE : keepsAvatarSize ? resolveAgentLauncherAvatarHeight(appearance.avatarHeight, aspectRatio, viewport, inCanvasEditor) : 76;
     const width = capsule ? Math.min(180, 52 + Array.from(capsuleText).length * 14) : compactOrb ? 48 : collapsed ? AGENT_LAUNCHER_COLLAPSED_SIZE : keepsAvatarSize ? Math.round(height * aspectRatio) : 76;
@@ -159,7 +159,7 @@ export const AgentLauncher = memo(function AgentLauncher({
             <motion.button
                 type="button"
                 aria-label={`打开${appearance.agentName}`}
-                title={live && live2DError ? live2DError : `${approvalPending ? "Agent 等待你的审批" : "打开 Agent 助手"} · 拖动可调整位置，聚焦后可用方向键移动`}
+                title={pet && petError ? petError : `${approvalPending ? "Agent 等待你的审批" : "打开 Agent 助手"} · 拖动可调整位置，聚焦后可用方向键移动`}
                 className={cn(
                     "canvas-agent-launcher fixed z-[var(--z-panel-floating)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current/35",
                     dragging && "is-dragging",
@@ -169,7 +169,7 @@ export const AgentLauncher = memo(function AgentLauncher({
                     avatarLoading && "is-loading",
                     reducedMotion && "is-reduced-motion",
                     bodyHitOnly && "is-body-hit",
-                    keepsAvatarSize && live && "canvas-agent-launcher-live2d",
+                    keepsAvatarSize && pet && "canvas-agent-launcher-pet",
                     keepsAvatarSize && (media || bundleManifestLoading) && "canvas-agent-launcher-media",
                 )}
                 style={{ ...position, width, height, color: theme.node.text, "--canvas-agent-launcher-shadow": theme.spatial.shadow, ...(hidden ? { display: "none" } : null) } as CSSProperties}
@@ -194,16 +194,8 @@ export const AgentLauncher = memo(function AgentLauncher({
                     </>
                 ) : collapsed || compactOrb ? (
                     <AgentOrb state={agentOrbStateForAvatar(avatarState)} size={30} color="#7164f6" />
-                ) : !appearanceResolved ? null : live ? (
-                    <Live2DAvatar
-                        url={live2DModelURL(appearance.live2dResourceId, appearance.live2dEntry, assetScope)}
-                        width={width}
-                        height={height}
-                        reducedMotion={reducedMotion}
-                        fallback={<AgentOrb state={agentOrbStateForAvatar(avatarState)} size={60} color="#7164f6" />}
-                        onReady={() => setLive2DError("")}
-                        onError={setLive2DError}
-                    />
+                ) : !appearanceResolved ? null : pet ? (
+                    <PetSpriteAvatar baseURL={petPackageBaseURL(appearance.petResourceId, assetScope)} state={avatarState} width={width} height={height} reducedMotion={reducedMotion} onReady={() => setPetError("")} onError={setPetError} />
                 ) : mediaURL && !mediaError ? (
                     <AgentAvatarVideo
                         src={mediaURL}
@@ -228,11 +220,6 @@ export const AgentLauncher = memo(function AgentLauncher({
                     </span>
                 ) : !themeCapsule && appearance.launcherLabel && !collapsed ? (
                     <span className="canvas-agent-launcher-label">{appearance.launcherLabel}</span>
-                ) : null}
-                {live && live2DError ? (
-                    <span className="sr-only" role="status">
-                        {live2DError}
-                    </span>
                 ) : null}
                 {!avatarLoading ? <span className={cn("canvas-agent-launcher-status", approvalPending && "is-pending")} style={{ "--canvas-agent-status-color": statusColor } as CSSProperties} /> : null}
                 {approvalPending ? <span className="canvas-agent-launcher-badge">待审批</span> : null}

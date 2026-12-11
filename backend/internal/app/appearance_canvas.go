@@ -14,11 +14,11 @@ type CanvasAppearance struct {
 	WelcomeDescription     string            `json:"welcomeDescription"`
 	InputPlaceholder       string            `json:"inputPlaceholder"`
 	AvatarType             string            `json:"avatarType"`
-	Live2DResourceID       string            `json:"live2dResourceId"`
-	Live2DEntry            string            `json:"live2dEntry"`
 	AvatarBundleResourceID string            `json:"avatarBundleResourceId"`
 	AvatarClipStates       map[string]string `json:"avatarClipStates,omitempty"`
-	AvatarHeight           int               `json:"avatarHeight"`
+	// 宠物精灵图：内置包为 builtin:<slug>，上传包在后续版本接入资源 ID。
+	PetResourceID string `json:"petResourceId"`
+	AvatarHeight  int    `json:"avatarHeight"`
 }
 
 func defaultCanvasAppearance() CanvasAppearance {
@@ -61,14 +61,15 @@ func normalizeCanvasAppearance(value CanvasAppearance) (CanvasAppearance, error)
 			return value, BadAuthRequest("助手名称不能包含控制字符")
 		}
 	}
-	if value.AvatarType != "orb" && value.AvatarType != "live2d" && value.AvatarType != "bundle" {
+	if value.AvatarType != "orb" && value.AvatarType != "bundle" && value.AvatarType != "pet" {
 		return value, BadAuthRequest("请选择有效的 Agent 形象类型")
 	}
 	if value.AvatarHeight < 120 || value.AvatarHeight > 360 {
 		return value, BadAuthRequest("形象高度须在 120–360 之间")
 	}
-	if value.AvatarType == "live2d" && value.Live2DResourceID == "" {
-		return value, BadAuthRequest("请先导入 Live2D 模型")
+	value.PetResourceID = strings.TrimSpace(value.PetResourceID)
+	if value.AvatarType == "pet" && !builtinPetResourceID(value.PetResourceID) {
+		return value, BadAuthRequest("请先选择宠物形象")
 	}
 	value.AvatarBundleResourceID = strings.TrimSpace(value.AvatarBundleResourceID)
 	if len(value.AvatarBundleResourceID) > 80 {
@@ -81,16 +82,31 @@ func normalizeCanvasAppearance(value CanvasAppearance) (CanvasAppearance, error)
 		}
 		value.AvatarClipStates[state] = clip
 	}
-	if value.Live2DResourceID == "" {
-		value.Live2DEntry = ""
-	}
 	return value, nil
 }
 
 func isEmptyCanvasAppearance(value CanvasAppearance) bool {
 	return value.AgentName == "" && value.LauncherLabel == "" && value.PanelTitle == "" && value.WelcomeTitle == "" &&
-		value.WelcomeDescription == "" && value.InputPlaceholder == "" && value.AvatarType == "" && value.Live2DResourceID == "" &&
-		value.Live2DEntry == "" && value.AvatarBundleResourceID == "" && len(value.AvatarClipStates) == 0 && value.AvatarHeight == 0
+		value.WelcomeDescription == "" && value.InputPlaceholder == "" && value.AvatarType == "" &&
+		value.AvatarBundleResourceID == "" && value.PetResourceID == "" && len(value.AvatarClipStates) == 0 && value.AvatarHeight == 0
+}
+
+// builtinPetResourceID 只接受随代码发布的内置宠物；上传宠物在接入资源校验前不开放。
+func builtinPetResourceID(value string) bool {
+	const prefix = "builtin:"
+	if !strings.HasPrefix(value, prefix) {
+		return false
+	}
+	slug := value[len(prefix):]
+	if slug == "" || len(slug) > 64 {
+		return false
+	}
+	for _, r := range slug {
+		if !(r >= 'a' && r <= 'z' || r >= '0' && r <= '9' || r == '-') {
+			return false
+		}
+	}
+	return true
 }
 
 func validAvatarState(state string) bool {

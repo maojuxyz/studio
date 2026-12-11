@@ -59,17 +59,6 @@ export const frFR: DeepStringRecord<typeof zhCN> = {
         moreActions: "Plus d'actions",
         more: "Plus",
     },
-    live2d: {
-        coreLoadFailed: "Échec du chargement du runtime Live2D. Vérifiez que le build inclut Cubism Core et que les ressources statiques sont accessibles, puis réessayez.",
-        renderFailed: "Échec du rendu Live2D. Retour à l'avatar par défaut.",
-        renderFailedWithDetail: "Échec du rendu Live2D : {{detail}}. Retour à l'avatar par défaut.",
-        contextLost: "Contexte de rendu Live2D perdu. Retour à l'avatar par défaut.",
-        loadTimeout: "Le chargement Live2D a expiré. Vérifiez le modèle et le réseau, puis réessayez.",
-        unsupportedRuntime: "Runtime de modèle Live2D non pris en charge",
-        invalidSize: "Taille de modèle Live2D non valide",
-        loadFailed: "Échec du chargement Live2D",
-        loading: "Chargement du modèle Live2D",
-    },
     textLease: {
         remoteTyping: "Saisie dans une autre fenêtre",
         typing: "Saisie en cours",
