@@ -189,12 +189,12 @@ description: 从产品功能快速定位主要代码入口
 - 默认纯白：`styles/globals.css` 的 `--background`、`lib/canvas-theme.ts` 的浅色画布及 `lib/canvas/canvas-appearance.ts` 的经典浅色预设统一为 `#FFFFFF`。已有自定义配色和暗色独立保留。
 - 交互回归：`web/test/agent-sidebar-presentation.test.tsx` 的独立 DOM 用例覆盖停靠、草稿、单一执行状态和审批边界；底部控件真实组件用例在 `web/test/fixtures/canvas-bottom-controls.harness.tsx`。
 
-## 画布 Agent 配置与 Live2D
+## 画布 Agent 配置与形象
 
-- 后台入口：`web/src/pages/admin/settings/appearance-settings-page.tsx` 与 `components/canvas-appearance-editor.tsx`。
-- 公共配置及文案：`web/src/stores/use-appearance-store.ts`、`web/src/lib/canvas/agent-appearance.ts`。
-- 画布形象：`web/src/components/canvas/live2d-avatar.tsx`、`canvas-cloud-agent-panel.tsx`；受限资源加载：`web/src/services/live2d-loader.ts`。
-- 服务端：`backend/internal/app/appearance_canvas.go` 校验配置，`appearance_live2d.go` 验证 ZIP、导入及资源访问；`backend/internal/handler/appearance_live2d.go` 为 HTTP 边界。已有外观设置和资源引用链路负责持久化及删除保护。
+- 后台入口：`web/src/pages/admin/settings/appearance-settings-page.tsx` 与 `web/src/pages/admin/settings/components/canvas-appearance-editor.tsx`。
+- 公共配置及文案：`web/src/stores/use-appearance-store.ts`、`web/src/lib/canvas/agent-appearance.ts`；个人偏好：`web/src/stores/use-appearance-preferences-store.ts`。
+- 画布形象：`web/src/components/canvas/pet-sprite-avatar.tsx`、`agent-avatar-video.tsx`、`canvas-cloud-agent-panel.tsx`；宠物署名：`web/src/components/canvas/pet-credit.tsx`。
+- 服务端：`backend/internal/app/appearance_canvas.go` 校验配置，`appearance_avatar_bundle.go` 验证动画包 ZIP，`appearance_pet.go` 验证宠物包并读取资源；`backend/internal/handler/appearance_avatar_bundle.go`、`appearance_pet.go` 为 HTTP 边界。已有外观设置和资源引用链路负责持久化及删除保护。
 
 这是一张入口地图，不罗列所有文件。先找到功能所属层，再沿调用关系阅读。
 
