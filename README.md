@@ -20,7 +20,7 @@
 
 猫剧（MaoJu Studio）是一个可自部署的 AI 影视与短剧创作工作台。上传一本小说，流水线会完成改编、拆集、建角色、出分镜，再逐段生成视频并合成成片；需要自由发挥时，可以在无限画布上用节点组织图片、视频、文本和世界引擎场景，也可以让 Agent 直接在画布上动手。模型渠道、技能、插件、素材和计费都由部署方自行管理。
 
-> **关于本项目**：MaoJu Studio 基于开源项目 [Open AI Canvas](https://github.com/ddcat-ai/open-ai-canvas)（MIT）二次开发，由 MaoJu 独立维护，与上游团队没有从属关系。产品品牌名「猫剧」，品牌、界面文案和部署方式由 MaoJu 负责；上游版权声明与第三方许可原样保留，详见 [NOTICE](NOTICE) 和 [LICENSE](LICENSE)。
+> **关于本项目**：MaoJu Studio 基于开源项目 [Open AI Canvas](https://github.com/ddcat-ai/open-ai-canvas)（MIT）二次开发，由 MaoJu 独立维护，与上游团队没有从属关系。上游版权声明与第三方许可原样保留，详见 [NOTICE](NOTICE) 和 [LICENSE](LICENSE)。
 
 > 项目仍在快速开发，数据结构和外部接口可能调整。默认适合个人、本地或可信环境部署；未经安全配置，不要直接作为公网多人服务使用。
 
