@@ -12,6 +12,8 @@ export function useCreationConversationRoute({
     ids,
     onSelect,
     onNew,
+    onCurrent,
+    viewing,
 }: {
     scope: string;
     ready: boolean;
@@ -20,13 +22,17 @@ export function useCreationConversationRoute({
     ids: readonly string[];
     onSelect: (id: string) => void;
     onNew: () => string;
+    /** 点击的正是当前会话时，仍要打开全屏对话。 */
+    onCurrent?: () => void;
+    /** 是否正停留在全屏对话；主页只高亮侧栏「创作」。 */
+    viewing: boolean;
 }) {
     const [params, setParams] = useSearchParams();
     const { key } = useLocation();
     const requested = params.get("conversation");
     const handled = useRef("");
-    const latest = useRef({ ids, onSelect, onNew });
-    latest.current = { ids, onSelect, onNew };
+    const latest = useRef({ ids, onSelect, onNew, onCurrent });
+    latest.current = { ids, onSelect, onNew, onCurrent };
     const selectRoute = (id: string) => {
         setParams(
             (current) => {
@@ -40,8 +46,8 @@ export function useCreationConversationRoute({
     };
 
     useEffect(() => {
-        publishCreationConversationNavigation(scope, ready ? activeId : "", ready && canSelect);
-    }, [scope, ready, activeId, canSelect]);
+        publishCreationConversationNavigation(scope, ready && viewing ? activeId : "", ready && canSelect, ready && viewing);
+    }, [scope, ready, activeId, canSelect, viewing]);
     useEffect(() => () => clearCreationConversationNavigation(scope), [scope]);
 
     useEffect(() => {
@@ -49,7 +55,10 @@ export function useCreationConversationRoute({
         const identity = `${scope}:${key}:${requested}`;
         if (handled.current === identity) return;
         handled.current = identity;
-        if (requested === activeId) return;
+        if (requested === activeId) {
+            if (canSelect) latest.current.onCurrent?.();
+            return;
+        }
         // 忙碌时拒绝本次切换，不把它排队到生成结束后偷偷执行。
         if (!canSelect || (requested !== "new" && !latest.current.ids.includes(requested))) {
             selectRoute(activeId);

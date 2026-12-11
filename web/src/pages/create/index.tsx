@@ -5,7 +5,7 @@ import { App, Button, Spin } from "antd";
 import { Tooltip } from "@/components/ui/base/tooltip";
 import { History, Maximize2, PenLine } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 
 import type { AssetLibraryPickerItem } from "@/components/assets/asset-library-picker-modal";
@@ -147,11 +147,32 @@ function writeComposerPref(key: string, value: boolean) {
     }
 }
 
+// 刷新时恢复上次的全屏对话；从其他页面点「创作」进来则回首页。
+const CREATION_THREAD_MARKER_KEY = "maoju:creation-thread-open";
+
+function readThreadMarker() {
+    try {
+        return sessionStorage.getItem(CREATION_THREAD_MARKER_KEY);
+    } catch {
+        return null;
+    }
+}
+
+function readPageReload() {
+    try {
+        const entry = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+        return entry?.type === "reload";
+    } catch {
+        return false;
+    }
+}
+
 export default function CreatePage() {
     const { t } = useTranslation();
     const [agentMode, setAgentMode] = useState(false);
     const { message: toast, modal } = App.useApp();
     const navigate = useNavigate();
+    const location = useLocation();
     const [openingCanvas, setOpeningCanvas] = useState(false);
     const openingCanvasRef = useRef(false);
     const brandName = useAppearanceStore((state) => state.appearance.brandName);
@@ -180,6 +201,18 @@ export default function CreatePage() {
     const [conversations, setConversations] = useState<CreationConversation[]>(() => initialConversationSnapshot || []);
     const conversationsRef = useRef<CreationConversation[]>(initialConversationSnapshot || []);
     const [activeId, setActiveId] = useState(() => initialConversationSnapshot?.[0]?.id || "");
+    // 默认停在创作首页；刷新时若上次停在对话，则恢复该对话。
+    const [threadOpen, setThreadOpen] = useState(() => readPageReload() && Boolean(readThreadMarker() || new URLSearchParams(window.location.search).get("conversation")));
+    const firstLocationRef = useRef(true);
+    useEffect(() => {
+        // 首次挂载不处理（刷新恢复依赖上面的初始值）；之后只要地址里没有 conversation 就退出对话，
+        // 覆盖点击侧栏「创作」、浏览器后退等场景。
+        if (firstLocationRef.current) {
+            firstLocationRef.current = false;
+            return;
+        }
+        if (!new URLSearchParams(location.search).has("conversation")) setThreadOpen(false);
+    }, [location.key, location.search]);
     const activeIdRef = useRef(activeId);
     const [hydrated, setHydrated] = useState(() => Boolean(initialConversationSnapshot?.length));
     const [conversationStorageReady, setConversationStorageReady] = useState(false);
@@ -274,6 +307,16 @@ export default function CreatePage() {
     attachmentsRef.current = attachments;
 
     const activeConversation = useMemo(() => (conversationScope === activeConversationScope ? conversations.find((item) => item.id === activeId) || conversations[0] : undefined), [activeConversationScope, activeId, conversationScope, conversations]);
+    const showHome = !threadOpen || !activeConversation;
+    // 记录当前是否停在对话，供刷新恢复；离开对话时清掉。
+    useEffect(() => {
+        try {
+            if (!threadOpen) sessionStorage.removeItem(CREATION_THREAD_MARKER_KEY);
+            else if (activeConversation?.messages.length) sessionStorage.setItem(CREATION_THREAD_MARKER_KEY, activeConversation.id);
+        } catch {
+            // 私密模式下 sessionStorage 可能不可用，刷新恢复降级为首页。
+        }
+    }, [threadOpen, activeConversation?.id, activeConversation?.messages.length]);
     const historyConversations = useMemo(
         () => conversations.filter((conversation) => conversation.id === activeId || conversation.messages.length > 0).sort((left, right) => conversationTimestamp(right.updatedAt) - conversationTimestamp(left.updatedAt)),
         [activeId, conversations],
@@ -451,7 +494,12 @@ export default function CreatePage() {
             conversationsRef.current = next;
             writeCreationConversationSnapshot(scope, next);
             setConversations(next);
-            setActiveId((current) => (next.some((item) => item.id === current) ? current : next[0].id));
+            const restoreId = readThreadMarker();
+            setActiveId((current) => {
+                if (next.some((item) => item.id === current)) return current;
+                if (restoreId && next.some((item) => item.id === restoreId)) return restoreId;
+                return next[0].id;
+            });
             setConversationScope(scope);
         };
         const session = new CreationHistorySync({
@@ -1172,6 +1220,7 @@ export default function CreatePage() {
                 releaseSubmitGate();
             }
         };
+        setThreadOpen(true);
         updateActive((conversation) => ({
             ...conversation,
             title: conversation.messages.length ? conversation.title : text.slice(0, 24),
@@ -1398,6 +1447,7 @@ export default function CreatePage() {
     const startNewConversation = () => {
         if (busy || openingCanvas || !conversationStorageReady) return activeId;
         const next = newConversation();
+        setThreadOpen(false);
         setAgentMode(false);
         followLatestMessageRef.current = true;
         setConversations((current) => [next, ...current]);
@@ -1455,6 +1505,7 @@ export default function CreatePage() {
 
     const selectConversation = (conversation: CreationConversation) => {
         if (busy || openingCanvas || !conversationStorageReady) return;
+        setThreadOpen(true);
         setAgentMode(false);
         followLatestMessageRef.current = true;
         setActiveId(conversation.id);
@@ -1475,6 +1526,8 @@ export default function CreatePage() {
             if (conversation) selectConversation(conversation);
         },
         onNew: startNewConversation,
+        onCurrent: () => setThreadOpen(true),
+        viewing: threadOpen,
     });
     const startNewConversationFromHistory = () => selectConversationRoute(startNewConversation());
     const selectConversationFromHistory = (conversation: CreationConversation) => {
@@ -1511,6 +1564,7 @@ export default function CreatePage() {
                         followLatestMessageRef.current = true;
                         activeIdRef.current = fallback.id;
                         setActiveId(fallback.id);
+                        if (!fallback.messages.length) setThreadOpen(false);
                         selectConversationRoute(fallback.id);
                         setPrompt("");
                         setAttachments([]);
@@ -1765,7 +1819,7 @@ export default function CreatePage() {
                         </button>
                     </p>
                 ) : null}
-                {isEmpty ? (
+                {showHome ? (
                     <>
                         <AnimatePresence>
                             {launchpadCondensed && !agentMode ? (

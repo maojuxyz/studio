@@ -12,6 +12,7 @@ import { UserAvatar } from "@/components/layout/user-avatar";
 import { UserGroupAvatarRing } from "@/components/layout/user-group-badge";
 import { Kbd } from "@/components/ui/base/kbd";
 import { navigationTools, type NavigationToolSlug } from "@/constant/navigation-tools";
+import { useCreationConversationViewing } from "@/hooks/use-creation-sidebar-history";
 import { useWorkspaceLogout } from "@/hooks/use-workspace-logout";
 import { aceternityMotion } from "@/lib/aceternity-motion";
 import { cn } from "@/lib/utils";
@@ -385,7 +386,9 @@ export function WorkspaceSidebarNav({ collapsed, onNavigate, onOpenSearch, onExp
           }
         : personalNav;
     const section = pathname.slice(base.length).split("/")[1];
-    const activeId = teamId && (section === "members" || section === "wallet") ? `team-${section}` : pathname === "/teams" ? "teams" : workspaceNavActiveId(pathname.slice(base.length) || "/canvas", searchParams.get("section"));
+    const viewingConversation = useCreationConversationViewing();
+    // 进入全屏对话时只高亮对话本身，不再同时高亮「创作」。
+    const activeId = viewingConversation ? "" : teamId && (section === "members" || section === "wallet") ? `team-${section}` : pathname === "/teams" ? "teams" : workspaceNavActiveId(pathname.slice(base.length) || "/canvas", searchParams.get("section"));
 
     const scrollRef = useRef<HTMLDivElement>(null);
     const sectionsRef = useRef<HTMLDivElement>(null);

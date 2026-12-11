@@ -4,7 +4,7 @@ export type CreationConversationSnapshot<T extends StoredCreationConversation> =
 
 type TimestampedConversation = StoredCreationConversation & { updatedAt?: string };
 let snapshot: CreationConversationSnapshot<TimestampedConversation> | null = null;
-let navigation: { scope: string; activeId: string; canSelect: boolean } | null = null;
+let navigation: { scope: string; activeId: string; canSelect: boolean; viewing: boolean } | null = null;
 const listeners = new Set<() => void>();
 
 export function subscribeCreationConversationSnapshot(listener: () => void) {
@@ -22,10 +22,15 @@ export function readCreationConversationNavigation(scope: string) {
     return navigation?.scope === scope ? navigation : null;
 }
 
-export function publishCreationConversationNavigation(scope: string, activeId: string, canSelect: boolean) {
-    if (navigation?.scope === scope && navigation.activeId === activeId && navigation.canSelect === canSelect) return;
-    navigation = { scope, activeId, canSelect };
+export function publishCreationConversationNavigation(scope: string, activeId: string, canSelect: boolean, viewing: boolean) {
+    if (navigation?.scope === scope && navigation.activeId === activeId && navigation.canSelect === canSelect && navigation.viewing === viewing) return;
+    navigation = { scope, activeId, canSelect, viewing };
     notifySnapshot();
+}
+
+/** 首页是否正停留在全屏对话：侧栏据此只高亮对话或「创作」其中一个。 */
+export function readCreationConversationViewing(scope: string) {
+    return Boolean(navigation?.scope === scope && navigation.viewing);
 }
 
 export function clearCreationConversationNavigation(scope: string) {

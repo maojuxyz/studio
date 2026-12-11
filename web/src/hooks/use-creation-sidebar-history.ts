@@ -4,8 +4,14 @@ import { useLocation } from "react-router";
 import { getActiveUserScope } from "@/lib/user-scope";
 import type { CreationConversation, CreationMode } from "@/pages/create/creation-types";
 import { loadCreationConversations } from "@/services/creation-conversation-store";
-import { readCreationConversationNavigation, readCreationConversationSnapshot, subscribeCreationConversationSnapshot, writeCreationConversationSnapshot } from "@/services/creation-conversation-snapshot";
+import { readCreationConversationNavigation, readCreationConversationSnapshot, readCreationConversationViewing, subscribeCreationConversationSnapshot, writeCreationConversationSnapshot } from "@/services/creation-conversation-snapshot";
 import { useUserStore } from "@/stores/use-user-store";
+
+export function useCreationConversationViewing() {
+    const scope = getActiveUserScope();
+    const read = useCallback(() => readCreationConversationViewing(scope), [scope]);
+    return useSyncExternalStore(subscribeCreationConversationSnapshot, read, read);
+}
 
 export function useCreationSidebarHistory(userId: string) {
     const { pathname } = useLocation();
