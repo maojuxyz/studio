@@ -7,7 +7,7 @@
 
 <h1 align="center">猫剧</h1>
 
-<p align="center">一起玩，更精彩</p>
+<p align="center">MaoJu Studio · 一起玩，更精彩</p>
 
 <p align="center">
   <a href="https://maoju.xyz">官网</a> ·
@@ -18,9 +18,9 @@
   <a href="SECURITY.md">安全策略</a>
 </p>
 
-猫剧是一个可自部署的 AI 影视与短剧创作工作台。上传一本小说，流水线会完成改编、拆集、建角色、出分镜，再逐段生成视频并合成成片；需要自由发挥时，可以在无限画布上用节点组织图片、视频、文本和世界引擎场景，也可以让 Agent 直接在画布上动手。模型渠道、技能、插件、素材和计费都由部署方自行管理。
+猫剧（MaoJu Studio）是一个可自部署的 AI 影视与短剧创作工作台。上传一本小说，流水线会完成改编、拆集、建角色、出分镜，再逐段生成视频并合成成片；需要自由发挥时，可以在无限画布上用节点组织图片、视频、文本和世界引擎场景，也可以让 Agent 直接在画布上动手。模型渠道、技能、插件、素材和计费都由部署方自行管理。
 
-> **关于本项目**：猫剧基于开源项目 [Open AI Canvas](https://github.com/ddcat-ai/open-ai-canvas)（MIT）二次开发，由本项目独立维护，与上游团队没有从属关系。品牌、界面文案和部署方式由本项目负责；上游版权声明与第三方许可原样保留，详见 [NOTICE](NOTICE) 和 [LICENSE](LICENSE)。
+> **关于本项目**：MaoJu Studio 基于开源项目 [Open AI Canvas](https://github.com/ddcat-ai/open-ai-canvas)（MIT）二次开发，由 MaoJu.XYZ 独立维护，与上游团队没有从属关系。产品品牌名「猫剧」，品牌、界面文案和部署方式由 MaoJu.XYZ 负责；上游版权声明与第三方许可原样保留，详见 [NOTICE](NOTICE) 和 [LICENSE](LICENSE)。
 
 > 项目仍在快速开发，数据结构和外部接口可能调整。默认适合个人、本地或可信环境部署；未经安全配置，不要直接作为公网多人服务使用。
 
@@ -216,7 +216,7 @@ cd backend && go test ./...
 本项目采用 [MIT](LICENSE) 协议。
 
 - 上游版权：Open AI Canvas，Copyright (c) 2026 ddcat and Open AI Canvas contributors。
-- 本仓库的增量修改：Copyright (c) 2026 maoju.xyz。
+- 本仓库的增量修改：Copyright (c) 2026 MaoJu.XYZ。
 - 世界引擎组件版权归上海造梦星辰数字科技有限公司所有，同样以 MIT 授权，条款保留在 [NOTICE](NOTICE)。
 - 第三方组件、字体、图标和素材按各自附带的许可证使用，声明保留在 `NOTICE`、各目录下的 `LICENSE` 文件及对应包目录中。
 - MIT 不授予商标权。上游名称与标识归其权利人所有；本项目的品牌、Logo 和站点文案由本项目维护。
