@@ -21,8 +21,8 @@ const maxExpandedBytes = 128 << 20
 
 var (
 	digestName = regexp.MustCompile(`^[a-f0-9]{64}$`)
-	thumbName  = regexp.MustCompile(`^inspiration-thumbs/(seedance|haohaoxue|youmind)/[A-Za-z0-9_-]+\.webp$`)
-	sources    = []string{"seedance", "haohaoxue", "youmind"}
+	thumbName  = regexp.MustCompile(`^inspiration-thumbs/(seedance|youmind)/[A-Za-z0-9_-]+\.webp$`)
+	sources    = []string{"seedance", "youmind"}
 )
 
 type catalogInfo struct {
