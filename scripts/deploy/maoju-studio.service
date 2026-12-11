@@ -1,0 +1,22 @@
+[Unit]
+Description=Maoju Studio backend
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www
+Group=www
+WorkingDirectory=__APP_DIR__
+EnvironmentFile=__APP_DIR__/.env
+Environment=HOME=__APP_DIR__
+Environment=PATH=__NODE_BIN_DIR__:/usr/local/bin:/usr/bin:/bin
+ExecStart=__APP_DIR__/bin/server
+Restart=always
+RestartSec=3
+TimeoutStopSec=120
+LimitNOFILE=65535
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
