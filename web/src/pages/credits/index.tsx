@@ -120,7 +120,7 @@ export default function CreditsPage() {
                 <CreditSection title="项目与第三方组件" description="业务代码可审计、可构建；以下第三方组件遵循各自许可。">
                     <div className="grid gap-3 text-sm text-foreground/70">
                         <p>
-                            项目代码以 MIT 许可发布，增量部分版权归 MaoJu.XYZ，上游版权归 Open AI Canvas 贡献者；3D 世界引擎同样按 MIT 许可提供，详见仓库 <code>LICENSE</code> 与 <code>NOTICE</code>。
+                            项目代码以 MIT 许可发布，增量部分版权归 MaoJu，上游版权归 Open AI Canvas 贡献者；3D 世界引擎同样按 MIT 许可提供，详见仓库 <code>LICENSE</code> 与 <code>NOTICE</code>。
                         </p>
                         <p>绘图工具中的 tldraw 使用其 source-available 许可，生产使用需要有效的 license key；商用需另行购买授权。</p>
                         <p>界面字体、图标与多媒体库（如 Inter、JetBrains Mono、Lucide、Three.js、MediaPipe 等）遵循各自的开源许可。</p>
