@@ -1,10 +1,17 @@
+猫剧 Studio
+Copyright (C) 2026 猫剧项目贡献者
+
+本产品基于 Open AI Canvas（https://github.com/ddcat-ai/open-ai-canvas）二次开发，遵循 MIT 许可。
+本仓库的增量修改由猫剧项目维护者维护，包括品牌与界面调整、部署脚本和本地化文档。
+
+上游版权声明保留如下：
+
 Open AI Canvas
 Copyright (C) 2026 ddcat and contributors
 
-This project is licensed under the MIT License.
-The complete license text is provided in LICENSE.
+本仓库的大部分基础实现来自上游 Open AI Canvas 贡献者，包括多用户 Go 后端、任务处理与分析、私有资源存储、画布分享、影视制作流程、画布 UI 与云端 Agent 集成等；猫剧项目在其上维护增量修改。
 
-The 3D World Engine component, also referred to in this repository as the world engine or 3D previs stage, is copyrighted by 上海造梦星辰数字科技有限公司 and licensed under the MIT License.
+世界引擎组件（在本仓库中也称为 3D 世界引擎或预演台）版权归上海造梦星辰数字科技有限公司所有，以 MIT 许可授权：
 
 MIT License
 
@@ -28,8 +35,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-This distribution includes third-party and inherited material under permissive open-source licenses. Required copyright and license notices are retained in LICENSE files and in the corresponding package directories.
+本仓库分发的第三方与继承素材按各自宽松开源许可使用，必需的版权与许可声明保留在 LICENSE、各目录下的 LICENSE 文件及对应包目录中。
 
-Material changes in this repository are maintained by the Open AI Canvas contributors. They include a multi-user Go backend, task processing and analytics, private resource storage, canvas sharing, film-production workflows, canvas UI refactoring, and cloud Agent integrations.
-
-Third-party packages remain subject to the licenses declared by their respective authors. Product names and logos under web/public/icons are the property of their respective owners and do not imply endorsement.
+第三方包仍受其作者声明的许可约束，详见各包目录中的许可文件。web/public 下的产品名称和 Logo 归各自权利人所有，不表示背书。
