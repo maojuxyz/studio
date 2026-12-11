@@ -1,21 +1,23 @@
 MaoJu Studio
-Copyright (C) 2026 MaoJu
 
 本产品基于 Open AI Canvas（https://github.com/ddcat-ai/open-ai-canvas）二次开发，遵循 MIT 许可。
 本仓库的增量修改由 MaoJu 维护，包括品牌与界面调整、部署脚本和本地化文档。
 
-上游版权声明保留如下：
+Copyright notices
 
-Open AI Canvas
+Copyright (C) 2026 MaoJu
 Copyright (C) 2026 ddcat and contributors
-
-本仓库的大部分基础实现来自上游 Open AI Canvas 贡献者，包括多用户 Go 后端、任务处理与分析、私有资源存储、画布分享、影视制作流程、画布 UI 与云端 Agent 集成等；猫剧项目在其上维护增量修改。
-
-世界引擎组件（在本仓库中也称为 3D 世界引擎或预演台）版权归上海造梦星辰数字科技有限公司所有，以 MIT 许可授权：
+Copyright (c) 2026 上海造梦星辰数字科技有限公司
+Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+Copyright 2012 Google Inc. All Rights Reserved.
+Copyright 2021-2026 LXGW (https://github.com/lxgw/LxgwWenKai)
+Copyright 2020 The Klee Project Authors (https://github.com/fontworks-fonts/Klee)
+Copyright (c) the FFmpeg developers
 
 MIT License
 
-Copyright (c) 2026 上海造梦星辰数字科技有限公司
+下列 MIT 条款适用于 MaoJu Studio、上游 Open AI Canvas 以及本仓库中的 3D 世界引擎组件。
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -35,20 +37,13 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-本仓库分发的第三方与继承素材按各自许可使用；宽松开源许可部分的版权与许可声明保留在 LICENSE、各目录下的 LICENSE 文件及对应包目录中。
-
-以下第三方组件与素材有单独的分发条件，按各自许可使用：
+第三方组件与素材
 
 FFmpeg（@ffmpeg/core 0.12.10，ffmpeg.wasm 构建，含 libx264）
     许可：GPL-2.0-or-later
     用途：浏览器内的视频合成与短剧剪辑。
     源码：本仓库以 MIT 公开，可据本仓库获取整体源码；FFmpeg 源码见 https://ffmpeg.org ，
           构建脚本见 https://github.com/ffmpegwasm/ffmpeg.wasm 。
-
-tldraw（含 @tldraw/* 子包）
-    许可：tldraw license（source-available）
-    条件：生产环境使用需要有效的商业授权，不得移除水印或许可校验机制，不得作为独立产品分发。
-    现状：本项目默认绘图引擎为 Excalidraw，未配置 license key 时 tldraw 整体禁用。
 
 字体 Inter、JetBrains Mono、Noto Serif SC、霞鹜文楷
     许可：SIL Open Font License 1.1
@@ -67,4 +62,4 @@ tldraw（含 @tldraw/* 子包）
     许可：CC BY 4.0
     范围：提示词条目、分类、中文译文与封面缩略图，来源与链接见站点 /credits 页面。
 
-第三方包仍受其作者声明的许可约束，详见各包目录中的许可文件。web/public 下的产品名称和 Logo 归各自权利人所有，不表示背书。
+第三方包仍受其作者声明的许可约束，版权与许可声明保留在 LICENSE、各目录下的 LICENSE 文件及对应包目录中；web/public 下的产品名称和 Logo 归各自权利人所有，不表示背书。
