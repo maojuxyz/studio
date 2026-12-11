@@ -124,7 +124,6 @@ export default function CreditsPage() {
                         </p>
                         <p>绘图工具中的 tldraw 使用其 source-available 许可，生产使用需要有效的 license key；商用需另行购买授权。</p>
                         <p>界面字体、图标与多媒体库（如 Inter、JetBrains Mono、Lucide、Three.js、MediaPipe 等）遵循各自的开源许可。</p>
-                        <p>Live2D Cubism 运行时已从本版本移除，不再随站点分发或加载。</p>
                     </div>
                     <LinkList
                         links={[
