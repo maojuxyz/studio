@@ -1,21 +1,24 @@
 MaoJu Studio
-Copyright (C) 2026 MaoJu
 
 本产品基于 Open AI Canvas（https://github.com/ddcat-ai/open-ai-canvas）二次开发，遵循 MIT 许可。
 本仓库的增量修改由 MaoJu 维护，包括品牌与界面调整、部署脚本和本地化文档。
 
-上游版权声明保留如下：
+Copyright notices
 
-Open AI Canvas
+Copyright (C) 2026 MaoJu
 Copyright (C) 2026 ddcat and contributors
-
-本仓库的大部分基础实现来自上游 Open AI Canvas 贡献者，包括多用户 Go 后端、任务处理与分析、私有资源存储、画布分享、影视制作流程、画布 UI 与云端 Agent 集成等；猫剧项目在其上维护增量修改。
-
-世界引擎组件（在本仓库中也称为 3D 世界引擎或预演台）版权归上海造梦星辰数字科技有限公司所有，以 MIT 许可授权：
+Copyright (c) 2026 上海造梦星辰数字科技有限公司
+Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+Copyright 2012 Google Inc. All Rights Reserved.
+Copyright 2021-2026 LXGW (https://github.com/lxgw/LxgwWenKai)
+Copyright 2020 The Klee Project Authors (https://github.com/fontworks-fonts/Klee)
+Copyright (c) Ryuu
+Copyright (c) the FFmpeg developers
 
 MIT License
 
-Copyright (c) 2026 上海造梦星辰数字科技有限公司
+下列 MIT 条款适用于 MaoJu Studio、上游 Open AI Canvas 以及本仓库中的 3D 世界引擎组件。
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -35,6 +38,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-本仓库分发的第三方与继承素材按各自宽松开源许可使用，必需的版权与许可声明保留在 LICENSE、各目录下的 LICENSE 文件及对应包目录中。
+第三方组件与素材
 
-第三方包仍受其作者声明的许可约束，详见各包目录中的许可文件。web/public 下的产品名称和 Logo 归各自权利人所有，不表示背书。
+FFmpeg（@ffmpeg/core 0.12.10，含 libx264）：GPL-2.0-or-later，用于浏览器内的视频合成与短剧剪辑，源码见 https://ffmpeg.org 。
+字体与主题插图：Inter、JetBrains Mono、Noto Serif SC、霞鹜文楷按 SIL Open Font License 1.1 随界面分发，全文见 web/public/themes 下各主题目录；龙影水墨与云鹤仙观插图由 Ryuu 设计，保留署名后可随主题使用。
+创作灵感库：提示词、中文译文与封面按 CC BY 4.0 署名使用，来源与链接见站点 /credits 页面。
+
+第三方包仍受其作者声明的许可约束，版权与许可声明保留在 LICENSE、各目录下的 LICENSE 文件及对应包目录中；web/public 下的产品名称和 Logo 归各自权利人所有，不表示背书。

@@ -117,18 +117,43 @@ export default function CreditsPage() {
                     <LinkList links={[{ label: "查看完整的画面署名与修改说明", url: "/welcome/credits.html" }]} />
                 </CreditSection>
 
+                <CreditSection title="主题插图与字体" description="龙影水墨与云鹤仙观两套主题的插图和标题字体按各自条款随主题分发。">
+                    <div className="grid gap-3 text-sm text-foreground/70">
+                        <p>
+                            两套主题的插图与裁切图由 <span className="font-medium text-foreground">Ryuu</span> 设计，允许免费使用、商业使用、修改和随主题分发，需保留 Ryuu 署名；插图只能随主题使用，不得拆分为独立素材商品转售。
+                        </p>
+                        <ul className="grid gap-1.5">
+                            <li>Inter —— 界面正文，SIL Open Font License 1.1，The Inter Project Authors。</li>
+                            <li>JetBrains Mono —— 代码与等宽文本，SIL Open Font License 1.1，The JetBrains Mono Project Authors。</li>
+                            <li>Noto Serif SC —— 龙影水墨标题，SIL Open Font License 1.1，Google Inc.。</li>
+                            <li>霞鹜文楷 —— 云鹤仙观标题，SIL Open Font License 1.1，LXGW。该字体保留字体名称，并允许为网页投放做子集化与 WOFF2 转换；本站只以网页字体提供，不分发可安装的桌面字体。</li>
+                        </ul>
+                    </div>
+                    <LinkList
+                        links={[
+                            { label: "SIL Open Font License 1.1", url: "https://openfontlicense.org" },
+                            { label: "霞鹜文楷（LXGW WenKai）", url: "https://github.com/lxgw/LxgwWenKai" },
+                        ]}
+                    />
+                </CreditSection>
+
                 <CreditSection title="项目与第三方组件" description="业务代码可审计、可构建；以下第三方组件遵循各自许可。">
                     <div className="grid gap-3 text-sm text-foreground/70">
                         <p>
                             项目代码以 MIT 许可发布，增量部分版权归 MaoJu，上游版权归 Open AI Canvas 贡献者；3D 世界引擎同样按 MIT 许可提供，详见仓库 <code>LICENSE</code> 与 <code>NOTICE</code>。
                         </p>
                         <p>绘图工具中的 tldraw 使用其 source-available 许可，生产使用需要有效的 license key；商用需另行购买授权。</p>
-                        <p>界面字体、图标与多媒体库（如 Inter、JetBrains Mono、Lucide、Three.js、MediaPipe 等）遵循各自的开源许可。</p>
+                        <p>
+                            视频合成与短剧剪辑使用浏览器内的 FFmpeg（<code>@ffmpeg/core</code>，含 libx264），该构建以 GPL-2.0-or-later 分发；本项目源码在仓库公开，可据此获取对应源码。
+                        </p>
+                        <p>界面图标与多媒体库（如 Lucide、Three.js、MediaPipe 等）遵循各自的开源许可。</p>
                     </div>
                     <LinkList
                         links={[
                             { label: "MIT License", url: "https://opensource.org/license/mit" },
                             { label: "tldraw License", url: "https://tldraw.dev/community/license" },
+                            { label: "FFmpeg", url: "https://ffmpeg.org" },
+                            { label: "GPL-2.0-or-later", url: "https://opensource.org/license/gpl-2-0" },
                         ]}
                     />
                 </CreditSection>
