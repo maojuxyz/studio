@@ -1,6 +1,6 @@
 import { http } from "@/services/api/request";
 import type { SkinDefinition } from "@/lib/skin-themes";
-import type { AgentAvatarBundleManifest, CanvasAppearance } from "@/lib/canvas/agent-appearance";
+import type { AgentAvatarBundleManifest, AgentPetManifest, CanvasAppearance } from "@/lib/canvas/agent-appearance";
 import { apiBaseURL } from "@/services/api/request";
 import type { UpdateAnnouncement } from "@/lib/update-announcement";
 
@@ -141,6 +141,13 @@ export function appearanceAssetURL(slot: AppearanceAssetUploadSlot, revision = "
 
 export function updateAnnouncementPreviewURL(resourceId: string) {
     return `${apiBaseURL.replace(/\/$/, "")}/admin/settings/appearance/updates/${encodeURIComponent(resourceId)}`;
+}
+
+export async function uploadPetPackage(file: File, scope: "admin" | "personal" = "admin") {
+    const body = new FormData();
+    body.append("file", file);
+    const result = await http.post<{ pet: { resourceId: string; manifest: AgentPetManifest } }>(`${appearanceEndpoint(scope)}/pets`, body);
+    return result.pet;
 }
 
 export async function uploadAgentAvatarBundle(file: File, scope: "admin" | "personal" = "admin") {

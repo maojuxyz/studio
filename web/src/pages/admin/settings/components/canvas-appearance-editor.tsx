@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Alert, App, Button, Form, Input, InputNumber, Radio, Select } from "antd";
 import { Upload } from "lucide-react";
 import { useReducedMotion } from "motion/react";
+import { PetCredit } from "@/components/canvas/pet-credit";
 import { PetSpriteAvatar } from "@/components/canvas/pet-sprite-avatar";
 import { AgentOrb } from "@/components/ui/agent-orb";
 import {
@@ -14,16 +15,20 @@ import {
     suggestedAgentAvatarClipStates,
     type AgentAvatarBundleManifest,
     type AgentAvatarState,
+    type AgentPetManifest,
     type CanvasAppearance,
 } from "@/lib/canvas/agent-appearance";
-import { agentAvatarBundleFileURL, petPackageBaseURL, uploadAgentAvatarBundle } from "@/services/api/appearance";
+import { agentAvatarBundleFileURL, petPackageBaseURL, uploadAgentAvatarBundle, uploadPetPackage } from "@/services/api/appearance";
 import { AgentAvatarVideo } from "@/components/canvas/agent-avatar-video";
 
 export function CanvasAppearanceEditor({ value, onChange, disabled, onUploading }: { value: CanvasAppearance; onChange: (value: CanvasAppearance) => void; disabled: boolean; onUploading: (value: boolean) => void }) {
     const { message } = App.useApp();
     const reducedMotion = useReducedMotion() ?? false;
     const bundleInput = useRef<HTMLInputElement>(null);
+    const petInput = useRef<HTMLInputElement>(null);
     const [uploading, setUploading] = useState(false);
+    const [petUploading, setPetUploading] = useState(false);
+    const [petManifest, setPetManifest] = useState<AgentPetManifest | null>(null);
     const [attempt, setAttempt] = useState(0);
     const [bundleManifest, setBundleManifest] = useState<AgentAvatarBundleManifest | null>(null);
     const [bundleLoading, setBundleLoading] = useState(false);
@@ -56,6 +61,27 @@ export function CanvasAppearanceEditor({ value, onChange, disabled, onUploading 
         })();
         return () => controller.abort();
     }, [value.avatarType, bundleManifestURL, attempt]);
+    async function uploadPet(file?: File) {
+        if (!file) return;
+        if (!file.name.toLowerCase().endsWith(".zip") || file.size <= 0 || file.size > 32 * 1024 * 1024) {
+            message.error("请选择不超过 32 MiB 的宠物包 ZIP");
+            return;
+        }
+        setPetUploading(true);
+        onUploading(true);
+        try {
+            const pet = await uploadPetPackage(file);
+            setPetManifest(pet.manifest);
+            change({ avatarType: "pet", petResourceId: pet.resourceId });
+            message.success("宠物包已导入，请预览并点击页面顶部保存");
+        } catch (cause) {
+            message.error(cause instanceof Error ? cause.message : "宠物包导入失败");
+        } finally {
+            setPetUploading(false);
+            onUploading(false);
+        }
+    }
+
     async function uploadBundle(file?: File) {
         if (!file) return;
         if (!file.name.toLowerCase().endsWith(".zip") || file.size > 128 * 1024 * 1024) {
@@ -122,12 +148,39 @@ export function CanvasAppearanceEditor({ value, onChange, disabled, onUploading 
                     }}
                 />
                 {value.avatarType === "pet" ? (
-                    <div className="grid gap-2">
-                        <p className="text-sm text-foreground/60">使用 8 列 × 9/11 行的宠物精灵图（pet.json + spritesheet.webp），与 Codex 宠物包格式一致；内置示例为本项目自有形象。上传自定义宠物包将在后续版本开放。</p>
+                    <div className="grid gap-3">
+                        <p className="text-sm text-foreground/60">使用 8 列 × 9/11 行的宠物精灵图（pet.json + spritesheet.webp），与 Codex 宠物包格式一致。可导入宠物包 ZIP；非商业许可（如 CC BY-NC）会在预览下方标注。</p>
+                        <input
+                            ref={petInput}
+                            type="file"
+                            accept=".zip,application/zip"
+                            className="hidden"
+                            onChange={(event) => {
+                                void uploadPet(event.target.files?.[0]);
+                                event.currentTarget.value = "";
+                            }}
+                        />
+                        <div className="flex flex-wrap gap-2">
+                            <Button icon={<Upload className="size-4" />} loading={petUploading} disabled={disabled || petUploading} onClick={() => petInput.current?.click()}>
+                                导入宠物包 ZIP（最大 32 MiB）
+                            </Button>
+                            {value.petResourceId && value.petResourceId !== BUILTIN_PET_RESOURCE_ID ? (
+                                <Button
+                                    disabled={disabled || petUploading}
+                                    onClick={() => {
+                                        setPetManifest(null);
+                                        change({ avatarType: "pet", petResourceId: BUILTIN_PET_RESOURCE_ID });
+                                    }}
+                                >
+                                    恢复内置宠物
+                                </Button>
+                            ) : null}
+                        </div>
                         <label className="flex items-center gap-3 text-sm">
                             预览状态
                             <Select aria-label="宠物预览状态" className="min-w-[140px]" value={selectedAvatarState} options={AGENT_AVATAR_STATES.map(({ id, label }) => ({ value: id, label }))} onChange={setSelectedAvatarState} />
                         </label>
+                        <PetCredit manifest={petManifest} />
                     </div>
                 ) : null}
                 {value.avatarType === "bundle" ? (
@@ -216,7 +269,14 @@ export function CanvasAppearanceEditor({ value, onChange, disabled, onUploading 
                 </label>
                 <div className="grid justify-items-center gap-3 rounded-xl border border-border bg-background p-5" aria-label="Agent 形象预览">
                     {value.avatarType === "pet" && value.petResourceId ? (
-                        <PetSpriteAvatar baseURL={petPackageBaseURL(value.petResourceId, "admin")} state={selectedAvatarState} width={Math.round(value.avatarHeight * (192 / 208))} height={value.avatarHeight} reducedMotion={reducedMotion} />
+                        <PetSpriteAvatar
+                            baseURL={petPackageBaseURL(value.petResourceId, "admin")}
+                            state={selectedAvatarState}
+                            width={Math.round(value.avatarHeight * (192 / 208))}
+                            height={value.avatarHeight}
+                            reducedMotion={reducedMotion}
+                            onManifest={setPetManifest}
+                        />
                     ) : value.avatarType === "bundle" && previewBundleURL && bundleManifest ? (
                         <div
                             className="relative mx-auto overflow-hidden"

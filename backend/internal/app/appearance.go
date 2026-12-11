@@ -231,6 +231,11 @@ func (s *Service) UpdateAppearance(actor *model.User, value AppearanceSetting) (
 	if err != nil {
 		return nil, err
 	}
+	if value.Canvas.PetResourceID != "" && !builtinPetResourceID(value.Canvas.PetResourceID) {
+		if _, err := s.validatePetResource(actor, value.Canvas.PetResourceID, before.Canvas.PetResourceID); err != nil {
+			return nil, err
+		}
+	}
 	if value.Canvas.AvatarBundleResourceID != "" {
 		manifest, err := s.validateAgentAvatarBundleResource(actor, value.Canvas.AvatarBundleResourceID, before.Canvas.AvatarBundleResourceID)
 		if err != nil {
@@ -395,6 +400,7 @@ func (s *Service) appearanceResourceReferences(resourceIDs []string) map[string]
 		{resourceID: value.AuthVideoResourceID, title: "登录页品牌视频"},
 		{resourceID: value.AuthVideoPosterResourceID, title: "登录页视频封面"},
 		{resourceID: value.Canvas.AvatarBundleResourceID, title: "画布 Agent 动画包"},
+		{resourceID: petSiteResourceID(value.Canvas), title: "画布 Agent 宠物形象"},
 	}
 	for _, release := range value.Updates.Releases {
 		for _, block := range release.Blocks {
@@ -498,7 +504,22 @@ func (s *Service) resolveAvailableAppearanceAssets(value AppearanceSetting) Appe
 	if value.Canvas.AvatarBundleResourceID != "" && !s.agentAvatarBundleAvailable(value.Canvas.AvatarBundleResourceID) {
 		value.Canvas.AvatarBundleResourceID = ""
 	}
+	if value.Canvas.PetResourceID != "" && !builtinPetResourceID(value.Canvas.PetResourceID) && !s.petAvailable(value.Canvas.PetResourceID) {
+		value.Canvas.PetResourceID = ""
+		if value.Canvas.AvatarType == "pet" {
+			fallback := defaultCanvasAppearance()
+			value.Canvas.AvatarType = fallback.AvatarType
+			value.Canvas.AvatarClipStates = fallback.AvatarClipStates
+		}
+	}
 	return value
+}
+
+func petSiteResourceID(canvas CanvasAppearance) string {
+	if builtinPetResourceID(canvas.PetResourceID) {
+		return ""
+	}
+	return canvas.PetResourceID
 }
 
 func (s *Service) appearanceAssetAvailable(slot string, resourceID string) bool {

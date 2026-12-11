@@ -1967,6 +1967,108 @@ paths:
         "401": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
+  /admin/settings/appearance/pets:
+    post:
+      tags: [admin]
+      summary: 导入 Agent 宠物精灵图包（不自动启用）
+      description: ZIP 不超过 32 MiB，仅含根目录 pet.json 与 1536×1872（v1）或 1536×2288（v2）的 WebP 精灵图。pet.json 可附带 author、license、sourceUrl 等署名信息。启用需 PATCH /admin/settings/appearance 写入 avatarType=pet 与 petResourceId。
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary, description: 宠物包 ZIP }
+      responses:
+        "200":
+          description: 成功信封 data.pet 包含 resourceId 与已校验的 pet.json
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: integer, enum: [0] }
+                  msg: { type: string }
+                  data:
+                    type: object
+                    properties:
+                      pet:
+                        type: object
+                        required: [resourceId, manifest]
+                        properties:
+                          resourceId: { type: string }
+                          manifest:
+                            type: object
+                            required: [id, spritesheetPath, spriteVersionNumber]
+                            properties:
+                              id: { type: string }
+                              displayName: { type: string }
+                              description: { type: string }
+                              spriteVersionNumber: { type: integer, enum: [1, 2] }
+                              spritesheetPath: { type: string }
+                              frameMs: { type: integer }
+                              author: { type: string }
+                              authorUrl: { type: string }
+                              license: { type: string }
+                              licenseUrl: { type: string }
+                              sourceUrl: { type: string }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /admin/settings/appearance/pets/{id}/{file}:
+    get:
+      tags: [admin]
+      summary: 预览宠物包文件（上传者或当前配置引用）
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+        - { in: path, name: file, required: true, description: pet.json 或精灵图 WebP, schema: { type: string } }
+      responses:
+        "200": { description: JSON 或 WebP 原始内容 }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+  /public/appearance/pets/{id}/{file}:
+    get:
+      tags: [meta]
+      security: []
+      summary: 读取当前启用的 Agent 宠物包文件
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+        - { in: path, name: file, required: true, description: pet.json 或精灵图 WebP, schema: { type: string } }
+      responses:
+        "200": { description: JSON 或 WebP 原始内容；停用后拒绝公开读取 }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /appearance/pets:
+    post:
+      tags: [resources]
+      summary: 上传个人助手宠物包
+      description: 活跃登录账号可上传，复用管理员宠物包格式、32 MiB 上限、账号频率及配额校验，不更新全站外观。
+      requestBody:
+        $ref: "#/paths/~1admin~1settings~1appearance~1pets/post/requestBody"
+      responses:
+        "200":
+          $ref: "#/paths/~1admin~1settings~1appearance~1pets/post/responses/200"
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /appearance/pets/{id}/{file}:
+    get:
+      tags: [resources]
+      summary: 读取本人上传的宠物包文件
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+        - { in: path, name: file, required: true, description: pet.json 或精灵图 WebP, schema: { type: string } }
+      responses:
+        "200": { description: JSON 或 WebP 原始内容，仅本人可读，Cache-Control 为 private no-store }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
   /tools:
     get:
       tags: [canvas]

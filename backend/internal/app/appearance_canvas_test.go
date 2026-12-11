@@ -16,7 +16,7 @@ func TestNormalizeCanvasAppearanceAcceptsBuiltinPet(t *testing.T) {
 }
 
 func TestNormalizeCanvasAppearanceRejectsInvalidPet(t *testing.T) {
-	for _, resourceID := range []string{"", "yingce", "builtin:", "builtin:../evil", "builtin:YingCe", "builtin:yingce/x"} {
+	for _, resourceID := range []string{"", "builtin:", "builtin:../evil", "builtin:YingCe", "builtin:yingce/x", "bad id", "a:b", "x/../y"} {
 		value := defaultCanvasAppearance()
 		value.AvatarType = "pet"
 		value.PetResourceID = resourceID

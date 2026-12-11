@@ -58,7 +58,7 @@ func (s *Service) uploadResource(userID string, header *multipart.FileHeader, ki
 	if err != nil {
 		return nil, err
 	}
-	if !(forceLocal && kind == "agent-avatar-bundle") {
+	if !(forceLocal && (kind == "agent-avatar-bundle" || kind == petResourceKind)) {
 		kind = uploadedResourceKind(mimeType)
 	}
 	if existing != nil {
@@ -303,7 +303,7 @@ func (s *Service) storeResourceWithWriter(userID string, kind string, fileName s
 		reservationID = reservationIDs[0]
 	}
 	// Agent avatar bundles are reserved for the validated local import path.
-	if !(forceLocal && kind == "agent-avatar-bundle") {
+	if !(forceLocal && (kind == "agent-avatar-bundle" || kind == petResourceKind)) {
 		kind = normalizeResourceKind(kind, mimeType)
 	}
 	if existing, err := s.resourceForUploadKey(userID, uploadKey); err != nil {

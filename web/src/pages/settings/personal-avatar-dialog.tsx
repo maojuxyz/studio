@@ -5,6 +5,7 @@ import { useReducedMotion } from "motion/react";
 import { useTranslation } from "react-i18next";
 
 import { AgentAvatarVideo } from "@/components/canvas/agent-avatar-video";
+import { PetCredit } from "@/components/canvas/pet-credit";
 import { PetSpriteAvatar } from "@/components/canvas/pet-sprite-avatar";
 import {
     AGENT_AVATAR_STATES,
@@ -15,8 +16,9 @@ import {
     suggestedAgentAvatarClipStates,
     type AgentAvatarBundleManifest,
     type AgentAvatarState,
+    type AgentPetManifest,
 } from "@/lib/canvas/agent-appearance";
-import { agentAvatarBundleFileURL, petPackageBaseURL, uploadAgentAvatarBundle } from "@/services/api/appearance";
+import { agentAvatarBundleFileURL, petPackageBaseURL, uploadAgentAvatarBundle, uploadPetPackage } from "@/services/api/appearance";
 import { useAppearancePreferencesStore, type PersonalAssistantAvatar } from "@/stores/use-appearance-preferences-store";
 import { useUserStore } from "@/stores/use-user-store";
 
@@ -50,11 +52,14 @@ export function PersonalAvatarDialog({ userId, onClose }: { userId: string; onCl
     const [manifest, setManifest] = useState<AgentAvatarBundleManifest | null>(null);
     const [state, setState] = useState<AgentAvatarState>("idle");
     const [uploading, setUploading] = useState(false);
+    const [petUploading, setPetUploading] = useState(false);
+    const [petManifest, setPetManifest] = useState<AgentPetManifest | null>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [readyURL, setReadyURL] = useState("");
     const [attempt, setAttempt] = useState(0);
     const input = useRef<HTMLInputElement>(null);
+    const petInput = useRef<HTMLInputElement>(null);
     const mounted = useRef(true);
     useEffect(() => {
         mounted.current = true;
@@ -88,11 +93,37 @@ export function PersonalAvatarDialog({ userId, onClose }: { userId: string; onCl
         return () => controller.abort();
     }, [type, resourceId, attempt, t]);
 
+    useEffect(() => {
+        if (type !== "pet") setPetManifest(null);
+    }, [type, resourceId]);
+
     const clip = manifest ? agentAvatarClipForState({ ...DEFAULT_CANVAS_APPEARANCE, avatarClipStates: selected?.clipStates }, state, manifest) : "";
     const mediaURL = manifest && clip ? agentAvatarBundleFileURL(resourceId, manifest.clips[clip], "personal") : "";
     const previewURL = mediaURL;
     const petBaseURL = type === "pet" && selected ? petPackageBaseURL(selected.resourceId, "personal") : "";
     const ready = type === "pet" ? Boolean(selected && readyURL === selected.resourceId && !error) : Boolean(previewURL && previewURL === readyURL && !error && !loading);
+
+    async function uploadPet(file?: File) {
+        if (!file || petUploading) return;
+        if (!file.name.toLowerCase().endsWith(".zip") || file.size <= 0 || file.size > 32 * 1024 * 1024) {
+            message.error(t("personalAvatar.fileError"));
+            return;
+        }
+        setPetUploading(true);
+        setError("");
+        try {
+            const pet = await uploadPetPackage(file, "personal");
+            if (!mounted.current) return;
+            setDraft({ type: "pet", resourceId: pet.resourceId });
+            setPetManifest(pet.manifest);
+            setReadyURL("");
+            setState("idle");
+        } catch (cause) {
+            if (mounted.current) setError(cause instanceof Error ? cause.message : t("personalAvatar.uploadError"));
+        } finally {
+            if (mounted.current) setPetUploading(false);
+        }
+    }
 
     async function upload(file?: File) {
         if (!file || uploading) return;
@@ -183,7 +214,40 @@ export function PersonalAvatarDialog({ userId, onClose }: { userId: string; onCl
                         ]}
                     />
                 ) : null}
-                {type === "pet" ? null : (
+                {type === "pet" ? (
+                    <div className="grid gap-3">
+                        <input
+                            ref={petInput}
+                            type="file"
+                            accept=".zip,application/zip"
+                            className="hidden"
+                            aria-label={t("personalAvatar.choose")}
+                            onChange={(event) => {
+                                const file = event.target.files?.[0];
+                                event.currentTarget.value = "";
+                                void uploadPet(file);
+                            }}
+                        />
+                        <div className="flex flex-wrap gap-2">
+                            <Button icon={<Upload className="size-4" />} loading={petUploading} disabled={petUploading} onClick={() => petInput.current?.click()}>
+                                {t("personalAvatar.choose")}
+                            </Button>
+                            {selected?.resourceId && selected.resourceId !== BUILTIN_PET_RESOURCE_ID ? (
+                                <Button
+                                    disabled={petUploading}
+                                    onClick={() => {
+                                        setDraft({ type: "pet", resourceId: BUILTIN_PET_RESOURCE_ID });
+                                        setPetManifest(null);
+                                        setReadyURL("");
+                                    }}
+                                >
+                                    使用内置宠物
+                                </Button>
+                            ) : null}
+                        </div>
+                        <PetCredit manifest={petManifest} />
+                    </div>
+                ) : (
                     <>
                         <input
                             ref={input}
@@ -218,7 +282,9 @@ export function PersonalAvatarDialog({ userId, onClose }: { userId: string; onCl
                                 onError={() => setError(t("personalAvatar.previewError"))}
                             />
                         ) : null}
-                        {type === "pet" && selected ? <PetSpriteAvatar baseURL={petBaseURL} state={state} width={280} height={280} reducedMotion={reducedMotion} onReady={() => setReadyURL(selected.resourceId)} onError={setError} /> : null}
+                        {type === "pet" && selected ? (
+                            <PetSpriteAvatar baseURL={petBaseURL} state={state} width={280} height={280} reducedMotion={reducedMotion} onReady={() => setReadyURL(selected.resourceId)} onError={setError} onManifest={setPetManifest} />
+                        ) : null}
                     </div>
                 ) : null}
                 {manifest && selected ? (

@@ -4,6 +4,8 @@ import "yingce/backend/internal/app"
 
 type AgentAvatarBundleManifest = app.AgentAvatarBundleManifest
 type AgentAvatarBundleImport = app.AgentAvatarBundleImport
+type PetPackageImport = app.PetPackageImport
+type PetManifest = app.PetManifest
 
 const (
 	WorkbenchKindImage = app.WorkbenchKindImage

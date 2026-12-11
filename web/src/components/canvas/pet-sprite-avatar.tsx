@@ -21,6 +21,7 @@ export function PetSpriteAvatar({
     reducedMotion = false,
     onReady,
     onError,
+    onManifest,
 }: {
     baseURL: string;
     state: AgentAvatarState;
@@ -29,6 +30,7 @@ export function PetSpriteAvatar({
     reducedMotion?: boolean;
     onReady?: () => void;
     onError?: (message: string) => void;
+    onManifest?: (manifest: AgentPetManifest) => void;
 }) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const packageRef = useRef<PetPackage | null>(null);
@@ -36,6 +38,7 @@ export function PetSpriteAvatar({
     const reducedRef = useRef(reducedMotion);
     const onReadyRef = useRef(onReady);
     const onErrorRef = useRef(onError);
+    const onManifestRef = useRef(onManifest);
     const [loading, setLoading] = useState(true);
     const [failed, setFailed] = useState(false);
     const [attempt, setAttempt] = useState(0);
@@ -43,6 +46,7 @@ export function PetSpriteAvatar({
     reducedRef.current = reducedMotion;
     onReadyRef.current = onReady;
     onErrorRef.current = onError;
+    onManifestRef.current = onManifest;
 
     useEffect(() => {
         if (!baseURL) {
@@ -68,6 +72,7 @@ export function PetSpriteAvatar({
                 if (image.naturalWidth % PET_SPRITE_COLUMNS !== 0 || image.naturalHeight % rows !== 0) throw new Error("精灵图尺寸与宠物版本不匹配");
                 packageRef.current = { manifest, image, columns: PET_SPRITE_COLUMNS, rows };
                 setLoading(false);
+                onManifestRef.current?.(manifest);
                 onReadyRef.current?.();
             } catch (cause) {
                 if (disposed || controller.signal.aborted) return;

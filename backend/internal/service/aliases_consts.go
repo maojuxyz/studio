@@ -55,6 +55,7 @@ const (
 	PaymentPluginWeChatNative          = app.PaymentPluginWeChatNative
 	PaymentProviderAlipay              = app.PaymentProviderAlipay
 	PaymentProviderWeChat              = app.PaymentProviderWeChat
+	PetPackageMaxBytes                 = app.PetPackageMaxBytes
 	PluginAIArtCritique                = app.PluginAIArtCritique
 	PluginConfigurationNone            = app.PluginConfigurationNone
 	PluginConfigurationSystem          = app.PluginConfigurationSystem

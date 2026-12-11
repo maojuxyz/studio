@@ -68,7 +68,10 @@ func normalizeCanvasAppearance(value CanvasAppearance) (CanvasAppearance, error)
 		return value, BadAuthRequest("形象高度须在 120–360 之间")
 	}
 	value.PetResourceID = strings.TrimSpace(value.PetResourceID)
-	if value.AvatarType == "pet" && !builtinPetResourceID(value.PetResourceID) {
+	if value.PetResourceID != "" && !validPetResourceID(value.PetResourceID) {
+		return value, BadAuthRequest("宠物形象资源 ID 无效")
+	}
+	if value.AvatarType == "pet" && value.PetResourceID == "" {
 		return value, BadAuthRequest("请先选择宠物形象")
 	}
 	value.AvatarBundleResourceID = strings.TrimSpace(value.AvatarBundleResourceID)
@@ -91,7 +94,24 @@ func isEmptyCanvasAppearance(value CanvasAppearance) bool {
 		value.AvatarBundleResourceID == "" && value.PetResourceID == "" && len(value.AvatarClipStates) == 0 && value.AvatarHeight == 0
 }
 
-// builtinPetResourceID 只接受随代码发布的内置宠物；上传宠物在接入资源校验前不开放。
+// validPetResourceID 接受内置宠物（builtin:<slug>）或上传后的资源 ID。
+func validPetResourceID(value string) bool {
+	return builtinPetResourceID(value) || uploadedPetResourceID(value)
+}
+
+func uploadedPetResourceID(value string) bool {
+	if value == "" || len(value) > 80 {
+		return false
+	}
+	for _, r := range value {
+		if !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r == '_' || r == '-') {
+			return false
+		}
+	}
+	return true
+}
+
+// builtinPetResourceID 只接受随代码发布的内置宠物。
 func builtinPetResourceID(value string) bool {
 	const prefix = "builtin:"
 	if !strings.HasPrefix(value, prefix) {

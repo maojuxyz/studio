@@ -1,7 +1,7 @@
 import { SUPPORTED_LOCALES } from "../src/i18n/locales";
 import { afterAll, expect, test } from "bun:test";
 import { apiClient } from "../src/services/api/request";
-import { agentAvatarBundleFileURL, petPackageBaseURL, uploadAgentAvatarBundle } from "../src/services/api/appearance";
+import { agentAvatarBundleFileURL, petPackageBaseURL, uploadAgentAvatarBundle, uploadPetPackage } from "../src/services/api/appearance";
 import { personalAvatarMessages } from "../src/i18n/personal-avatar-messages";
 
 const original = apiClient.defaults.adapter;
@@ -13,11 +13,18 @@ test("ordinary uploads and playback use authenticated personal endpoints", async
     const requests: string[] = [];
     apiClient.defaults.adapter = async (config) => {
         requests.push(config.url!);
-        return { status: 200, statusText: "OK", headers: {}, config, data: { code: 0, data: { bundle: { resourceId: "my-bundle" } } } };
+        return {
+            status: 200,
+            statusText: "OK",
+            headers: {},
+            config,
+            data: { code: 0, data: { bundle: { resourceId: "my-bundle" }, pet: { resourceId: "my-pet", manifest: { id: "yingce", spriteVersionNumber: 1, spritesheetPath: "spritesheet.webp" } } } },
+        };
     };
     const file = new File(["zip"], "avatar.zip", { type: "application/zip" });
     expect((await uploadAgentAvatarBundle(file, "personal")).resourceId).toBe("my-bundle");
-    expect(requests).toEqual(["/appearance/avatar-bundles"]);
+    expect((await uploadPetPackage(file, "personal")).resourceId).toBe("my-pet");
+    expect(requests).toEqual(["/appearance/avatar-bundles", "/appearance/pets"]);
     expect(agentAvatarBundleFileURL("my-bundle", "idle.mp4", "personal")).toContain("/api/appearance/avatar/my-bundle/idle.mp4");
     expect(petPackageBaseURL("builtin:yingce")).toContain("/avatars/pets/yingce/");
     expect(agentAvatarBundleFileURL("site", "idle.mp4")).toContain("/api/public/appearance/avatar/site/idle.mp4");

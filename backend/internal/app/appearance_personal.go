@@ -17,6 +17,16 @@ func requirePersonalAppearanceActor(actor *model.User) error {
 	return nil
 }
 
+func (s *Service) UploadPersonalPetPackage(actor *model.User, header *multipart.FileHeader) (*PetPackageImport, error) {
+	if err := requirePersonalAppearanceActor(actor); err != nil {
+		return nil, err
+	}
+	if err := s.RequireStorageWritable(actor.ID); err != nil {
+		return nil, err
+	}
+	return s.uploadPetPackage(actor, header)
+}
+
 func (s *Service) UploadPersonalAgentAvatarBundle(actor *model.User, header *multipart.FileHeader) (*AgentAvatarBundleImport, error) {
 	if err := requirePersonalAppearanceActor(actor); err != nil {
 		return nil, err
@@ -36,6 +46,13 @@ func (s *Service) requirePersonalAvatarOwner(actor *model.User, id, kind string)
 		return NotFound("助手形象不存在")
 	}
 	return nil
+}
+
+func (s *Service) PersonalPetAsset(actor *model.User, id, name string) ([]byte, string, error) {
+	if err := s.requirePersonalAvatarOwner(actor, id, petResourceKind); err != nil {
+		return nil, "", err
+	}
+	return s.PetAsset(actor, id, name)
 }
 
 func (s *Service) PersonalAgentAvatarBundleAsset(actor *model.User, id, name string) ([]byte, string, error) {
