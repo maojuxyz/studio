@@ -660,11 +660,11 @@ CANVAS_BACKEND_DATA_DIR=/明确的数据目录 ./migrate-schema repair-canvas-re
 
 外观设置新增 `updates: { enabled, currentVersion, releases }`，由管理员通过 `PATCH /admin/settings/appearance` 保存；关闭开关保留草稿，但 `GET /public/appearance` 返回关闭状态与空公告列表，前端恢复内置更新日志。开启时公开版本与内容块，当前版本须对应公告版本。媒体上传、管理员预览、公开引用读取及限制详见 [自定义更新公告](/docs/backend/update-announcements)。JSON 请求上限为 512KB；无数据表迁移。
 
-`GET /public/appearance` 和管理员 `GET /admin/settings/appearance` 返回 `canvas`；管理员通过 `PATCH /admin/settings/appearance` 随外观配置统一保存。字段为 `agentName`（1–24 字）、`launcherLabel`（0–24 字）、`panelTitle`（1–40 字）、`welcomeTitle`（1–100 字）、`welcomeDescription`（0–200 字）、`inputPlaceholder`（1–160 字）、`avatarType`（`orb|bundle|pet`）、`avatarHeight`（120–360 整数）、`avatarBundleResourceId`、状态到 clip 名的 `avatarClipStates` 和 `petResourceId`。状态键为 `idle|queued|running|waiting_approval|waiting_user|completed|failed|cancelled|rejected`；状态动画包为空资源 ID 时使用内置 `/doll/avatar.json`，`pet` 使用 `builtin:<slug>` 内置宠物或上传资源 ID。启用上传包时服务端核验资源归属、ZIP 与每个状态引用的 clip 或精灵图行。名称以数据形式投影到每轮 Agent 执行上下文，不提供自由系统提示词配置，也不改变工具权限。
+`GET /public/appearance` 和管理员 `GET /admin/settings/appearance` 返回 `canvas`；管理员通过 `PATCH /admin/settings/appearance` 随外观配置统一保存。字段为 `agentName`（1–24 字）、`launcherLabel`（0–24 字）、`panelTitle`（1–40 字）、`welcomeTitle`（1–100 字）、`welcomeDescription`（0–200 字）、`inputPlaceholder`（1–160 字）、`avatarType`（`orb|bundle|pet`）、`avatarHeight`（120–360 整数）、`avatarBundleResourceId`、状态到 clip 名的 `avatarClipStates` 和 `petResourceId`。状态键为 `idle|queued|running|waiting_approval|waiting_user|completed|failed|cancelled|rejected`；状态动画包为空资源 ID 时使用内置 `/doll/avatar.json`，`pet` 使用 `builtin:<slug>` 内置宠物（前端直接读取随构建发布的 `/avatars/pets/<slug>/`，不走服务端资源路由）或上传资源 ID。启用上传包时服务端核验资源归属、ZIP 与每个状态引用的 clip 或精灵图行。名称以数据形式投影到每轮 Agent 执行上下文，不提供自由系统提示词配置，也不改变工具权限。
 
 - `POST /admin/settings/appearance/pets`：管理员 multipart `file` 导入宠物 ZIP，受上传频率和配额限制。成功信封 `data.pet` 返回 `{ resourceId, manifest }`，不会自动启用。ZIP 限 32 MiB、16 条目、解压合计 64 MiB、单文件 8 MiB；只接收根目录 `pet.json` 和 WebP 精灵图，拒绝路径穿越、软链接和重复路径。
 - `GET /admin/settings/appearance/pets/:id/*file`：管理员预览 `pet.json` 或精灵图，校验资源归属；其他管理员仅能查看当前外观已引用的宠物。
-- `GET /public/appearance/pets/:id/*file`：仅提供当前启用宠物的文件。停用或更换后旧宠物拒绝公开访问。成功为文件内容，失败为错误信封；响应带 `nosniff` 和私有、需重新验证的缓存策略。
+- `GET /public/appearance/pets/:id/*file`：仅提供当前启用的上传宠物文件，内置宠物不走该路由。停用或更换后旧宠物拒绝公开访问。成功为文件内容，失败为错误信封；响应带 `nosniff` 和私有、需重新验证的缓存策略。
 - `POST /admin/settings/appearance/avatar-bundles`：管理员 multipart `file` 导入状态动画 ZIP，受上传频率和配额限制。ZIP 最大 128 MiB、解压总量最大 384 MiB、最多 128 个条目；包含根目录 `avatar.json` 和其逐一引用的 MP4。成功信封 `data.bundle` 返回 `{ resourceId, manifest }`，不会自动启用。
 - `GET /admin/settings/appearance/avatar/:id/*file`：上传者可预览未启用包，其他管理员只能预览当前配置引用包中的 manifest 或 MP4。
 - `GET /public/appearance/avatar/:id/*file`：只提供当前启用动画包中经 manifest 引用的文件；MP4 支持 Range，停用或更换后旧包拒绝公开读取。
