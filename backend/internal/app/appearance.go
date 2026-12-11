@@ -45,7 +45,7 @@ const (
 	defaultAppearanceBrandName = "猫剧"
 	defaultAppearanceBrandSlug = "maoju"
 	defaultAppearanceSkinID    = "classic"
-	defaultAppearanceLogoURL   = "/logo.svg"
+	defaultAppearanceLogoURL   = "/logo.png"
 	defaultAppearanceVideoURL  = ""
 	defaultAppearancePosterURL = ""
 	defaultAppearanceHeroTitle = "一起玩，\n更精彩。"

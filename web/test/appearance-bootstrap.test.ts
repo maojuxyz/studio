@@ -49,7 +49,7 @@ test("appearance URLs reject executable and insecure remote schemes", () => {
         authVideoUrl: "http://example.com/brand.mp4",
     });
 
-    expect(appearance.logoUrl).toBe("/logo.svg");
+    expect(appearance.logoUrl).toBe("/logo.png");
     expect(appearance.authVideoUrl).not.toContain("example.com");
 });
 
