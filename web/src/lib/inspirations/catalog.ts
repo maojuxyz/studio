@@ -32,6 +32,7 @@ export const inspirationSources: Record<InspirationSourceId, InspirationSourceIn
         license: "CC BY 4.0",
         notice: "视频提示词与封面来自 awesome-seedance（数据每日同步自 goodcase.ai），提示词经中文翻译改编，按 CC BY 4.0 署名使用。封面为原案例画面，不代表本平台生成结果。",
     },
+    // 该来源没有再分发许可，已从内容包剔除；保留描述只为旧收藏里的条目还能显示正确署名。
     haohaoxue: {
         label: "好好学 AI · 图片提示词",
         name: "好好学 AI",

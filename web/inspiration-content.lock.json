@@ -1,12 +1,15 @@
 {
     "schemaVersion": 1,
-    "version": "2026.10.13",
-    "repository": "ddcat-ai/open-ai-canvas",
+    "version": "2026.12.11",
+    "repository": "maojuxyz/studio",
     "file": "inspiration-content-v1.zip",
-    "sha256": "21bf4cfb600ef7fb0c9ffdbbb2ab54abe9437cfcbfb3994c3a3f9372b185bd70",
-    "sizeBytes": 12699732,
-    "sources": { "seedance": 767, "haohaoxue": 297, "youmind": 255 },
-    "thumbnails": 355,
+    "sha256": "50207b186f29d11a88ec517c92ab70b3aa133e32e77b01a605274d472e80c7b2",
+    "sizeBytes": 8302038,
+    "sources": {
+        "seedance": 767,
+        "youmind": 255
+    },
+    "thumbnails": 235,
     "baseline": {
         "repository": "https://github.com/ddcat-ai/open-ai-canvas.git",
         "commit": "88de4ce422c91b35ea298270fd70fb1226ee794a"

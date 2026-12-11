@@ -26,9 +26,9 @@ export type InspirationCatalog = {
     loadedAt: number;
 };
 
+/** 只加载内容包里实际分发的来源；haohaoxue 因缺少再分发许可已剔除。 */
 const CATALOG_SOURCES: { key: InspirationSourceId; file: string }[] = [
     { key: "seedance", file: "/inspirations/seedance.json" },
-    { key: "haohaoxue", file: "/inspirations/haohaoxue.json" },
     { key: "youmind", file: "/inspirations/youmind.json" },
 ];
 

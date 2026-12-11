@@ -36,7 +36,7 @@ describe("Chinese inspiration catalogs", () => {
     test("every shipped catalog prompt is Chinese and each local cover is in its content package", async () => {
         const files = await loadInspirationFiles(resolve(import.meta.dir, ".."));
         const ids = new Set<string>();
-        for (const name of ["seedance", "haohaoxue", "youmind"]) {
+        for (const name of ["seedance", "youmind"]) {
             const pack = JSON.parse(new TextDecoder().decode(files[`inspirations/${name}.json`]));
             for (const item of pack.entries) {
                 expect(item.prompt).toMatch(/[\u3400-\u9fff]/);

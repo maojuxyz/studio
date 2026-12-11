@@ -6,7 +6,7 @@ import { parseArgs } from "node:util";
 import { unzipSync, zipSync } from "fflate";
 
 const webDir = fileURLToPath(new URL("../", import.meta.url));
-const sources = ["seedance", "haohaoxue", "youmind"];
+const sources = ["seedance", "youmind"];
 const manifestPath = "inspirations/manifest.json";
 const creditsPath = "inspirations/credits.txt";
 const catalogPaths = sources.map((source) => `inspirations/${source}.json`);
