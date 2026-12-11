@@ -469,6 +469,9 @@ export function CreationFeaturedWorks({ onStartPrompt }: { onStartPrompt: (mode:
                             ) : null}
                         </div>
                     ))}
+                    <Link to="/credits" className="inline-block underline underline-offset-2">
+                        查看全部素材署名
+                    </Link>
                 </details>
             </footer>
         </section>

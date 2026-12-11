@@ -5,7 +5,7 @@ import { App, Button, Spin } from "antd";
 import { Tooltip } from "@/components/ui/base/tooltip";
 import { History, Maximize2, PenLine } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 
 import type { AssetLibraryPickerItem } from "@/components/assets/asset-library-picker-modal";
@@ -1880,6 +1880,9 @@ export default function CreatePage() {
                                                 ) : null}
                                             </p>
                                         ))}
+                                        <Link to="/credits" className="underline underline-offset-2">
+                                            查看全部素材署名
+                                        </Link>
                                     </details>
                                 </div>
                             ) : null}
