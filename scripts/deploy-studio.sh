@@ -229,7 +229,7 @@ fi
 log "部署完成"
 cat <<EOF
 站点：https://$DOMAIN
-后端：$APP_DIR（systemd: maoju-studio，监听 127.0.0.1:$PORT）
+后端：${APP_DIR}（systemd: maoju-studio，监听 127.0.0.1:${PORT}）
 前端：$WEB_DIR
 
 首次导入本地数据后，沿用原账号登录；如忘记密码，可在服务器执行：
