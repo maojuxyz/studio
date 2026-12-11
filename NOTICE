@@ -35,6 +35,36 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-本仓库分发的第三方与继承素材按各自宽松开源许可使用，必需的版权与许可声明保留在 LICENSE、各目录下的 LICENSE 文件及对应包目录中。
+本仓库分发的第三方与继承素材按各自许可使用；宽松开源许可部分的版权与许可声明保留在 LICENSE、各目录下的 LICENSE 文件及对应包目录中。
+
+以下第三方组件与素材有单独的分发条件，按各自许可使用：
+
+FFmpeg（@ffmpeg/core 0.12.10，ffmpeg.wasm 构建，含 libx264）
+    许可：GPL-2.0-or-later
+    用途：浏览器内的视频合成与短剧剪辑。
+    源码：本仓库以 MIT 公开，可据本仓库获取整体源码；FFmpeg 源码见 https://ffmpeg.org ，
+          构建脚本见 https://github.com/ffmpegwasm/ffmpeg.wasm 。
+
+tldraw（含 @tldraw/* 子包）
+    许可：tldraw license（source-available）
+    条件：生产环境使用需要有效的商业授权，不得移除水印或许可校验机制，不得作为独立产品分发。
+    现状：本项目默认绘图引擎为 Excalidraw，未配置 license key 时 tldraw 整体禁用。
+
+字体 Inter、JetBrains Mono、Noto Serif SC、霞鹜文楷
+    许可：SIL Open Font License 1.1
+    条件：可随软件分发、嵌入与商用，不得单独售卖字体本身；霞鹜文楷保留字体名称，
+          允许为网页投放做子集化与 WOFF2 转换。本项目只提供网页字体，不分发可安装的桌面字体。
+    全文：SIL OFL 1.1 正文随 @fontsource-variable/inter、@fontsource-variable/jetbrains-mono 两个包分发；
+          两个主题字体见 web/public/themes/longying-ink/fonts/LICENSE.txt 与
+          web/public/themes/yunhe-xianguan/fonts/OFL.txt。
+
+主题插图（龙影水墨、云鹤仙观）
+    权利人：Ryuu
+    条件：允许免费使用、商业使用、修改与随主题分发，分发时保留 Ryuu 署名；
+          不得拆分为独立素材商品转售。
+
+创作灵感库
+    许可：CC BY 4.0
+    范围：提示词条目、分类、中文译文与封面缩略图，来源与链接见站点 /credits 页面。
 
 第三方包仍受其作者声明的许可约束，详见各包目录中的许可文件。web/public 下的产品名称和 Logo 归各自权利人所有，不表示背书。
