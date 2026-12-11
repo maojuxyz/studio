@@ -149,7 +149,9 @@ export function CanvasAppearanceEditor({ value, onChange, disabled, onUploading 
                 />
                 {value.avatarType === "pet" ? (
                     <div className="grid gap-3">
-                        <p className="text-sm text-foreground/60">使用 8 列 × 9/11 行的宠物精灵图（pet.json + spritesheet.webp），与 Codex 宠物包格式一致。可导入宠物包 ZIP；非商业许可（如 CC BY-NC）会在预览下方标注。</p>
+                        <p className="text-sm text-foreground/60">
+                            使用 8 列 × 9/11 行的宠物精灵图（pet.json + spritesheet.webp），与 Codex 宠物包格式一致。可导入宠物包 ZIP；导入的第三方宠物若声明非商业许可（如 CC BY-NC 4.0），会在预览下方显示许可与来源。
+                        </p>
                         <input
                             ref={petInput}
                             type="file"
