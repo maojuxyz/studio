@@ -119,6 +119,7 @@ if (wantWeb) {
         { name: "web:format", cwd: WEB, cmd: "bun", args: ["scripts/check-changed-formatting.mjs"], env: { BASE_SHA: base, GITHUB_SHA: formatHead }, weight: 10 },
         { name: "web:typecheck", cwd: WEB, cmd: "bun", args: ["run", "typecheck"], weight: 60 },
         { name: "web:lint", cwd: WEB, cmd: "bun", args: ["run", "lint"], weight: 50 },
+        { name: "web:licenses", cwd: WEB, cmd: "bun", args: ["run", "licenses"], weight: 20 },
         // bun run test 会先跑 pretest，与 CI 一致；直接 bun test 会跳过它。
         { name: "web:test", cwd: WEB, cmd: "bun", args: ["run", "test"], weight: 120 },
     );
@@ -143,6 +144,9 @@ if (wantBackend) {
         weight: 5,
         check: (output) => (output.trim() ? `以下文件需要 gofmt -w：\n${output.trim()}` : ""),
     });
+    if (spawnSync("go-licenses", ["--help"], { stdio: "ignore" }).status === 0) {
+        tasks.push({ name: "backend:licenses", cwd: BACKEND, cmd: "bash", args: ["scripts/check-licenses.sh"], weight: 30 });
+    } else notCovered.push("后端依赖许可证检查（本机未安装 go-licenses：go install github.com/google/go-licenses@v1.6.0）");
     if (spawnSync("golangci-lint", ["--version"], { encoding: "utf8" }).status === 0) {
         tasks.push({ name: "backend:agent-lint", cwd: BACKEND, cmd: "golangci-lint", args: ["run", "--config=.golangci.yml", "./internal/agent/..."], weight: 60 });
     } else notCovered.push("Agent 静态检查 golangci-lint v2.5.0（本机未安装；Agent 架构测试已包含在 backend:test-rest）");
