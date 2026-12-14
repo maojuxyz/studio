@@ -134,6 +134,10 @@ export type PriceTierFormValues = {
     /** 带参考视频的成本价：按秒档为每秒成本，视频 Token 档为 Token 成本；仅模型开启参考视频计费时使用。 */
     costReferenceVideoUnitPrice: number;
     costReferenceVideoOutputTokenPrice: number;
+    /** 上游按素材分别计费时叠加的成本：输入视频每秒成本、超出免费额度的参考图每张成本、免费张数。 */
+    costReferenceVideoSecondPrice: number;
+    costReferenceImagePrice: number;
+    costFreeReferenceImages: number;
     /** 文本 Token 档的分时与上下文价格。 */
     tokenRulesEnabled: boolean;
     tokenRules: TokenPriceRuleFormValues[];
@@ -170,6 +174,9 @@ export function defaultPriceTier(matchMode: PriceTierMatchMode = "default"): Pri
         costCacheWriteTokenPrice: 0,
         costReferenceVideoUnitPrice: 0,
         costReferenceVideoOutputTokenPrice: 0,
+        costReferenceVideoSecondPrice: 0,
+        costReferenceImagePrice: 0,
+        costFreeReferenceImages: 0,
         tokenRulesEnabled: false,
         tokenRules: [],
         priceConfigured: true,
@@ -222,6 +229,9 @@ export function priceTierToForm(tier: ChannelModelPriceTier, image?: ImageCapabi
         costCacheWriteTokenPrice: (tier.costPricing?.cacheWriteTokenPriceMicrocredits ?? 0) / 1_000_000,
         costReferenceVideoUnitPrice: (tier.costPricing?.referenceVideoUnitPriceMicrocredits ?? 0) / 1_000_000,
         costReferenceVideoOutputTokenPrice: (tier.costPricing?.referenceVideoOutputTokenPriceMicrocredits ?? 0) / 1_000_000,
+        costReferenceVideoSecondPrice: (tier.costPricing?.referenceVideoSecondPriceMicrocredits ?? 0) / 1_000_000,
+        costReferenceImagePrice: (tier.costPricing?.referenceImagePriceMicrocredits ?? 0) / 1_000_000,
+        costFreeReferenceImages: tier.costPricing?.freeReferenceImages ?? 0,
         tokenRulesEnabled: tier.tokenPriceRulesEnabled === true,
         tokenRules: (tier.tokenPriceRules || []).map(tokenPriceRuleToForm),
         priceConfigured: tier.priceConfigured,
@@ -318,6 +328,10 @@ export function priceTierPayloadFromForm(capability: ModelCapabilityChoice, tier
             cacheWriteTokenPriceMicrocredits: videoTokens ? 0 : Math.round((tier.costCacheWriteTokenPrice || 0) * 1_000_000),
             referenceVideoUnitPriceMicrocredits: capability === "video" && tier.billingMode === "per_second" ? Math.round((tier.costReferenceVideoUnitPrice || 0) * 1_000_000) : 0,
             referenceVideoOutputTokenPriceMicrocredits: videoTokens ? Math.round((tier.costReferenceVideoOutputTokenPrice || 0) * 1_000_000) : 0,
+            // 上游按素材分别计费时叠加的成本维度，只对视频模型开放；不填就是 0，不按厂商写死。
+            referenceVideoSecondPriceMicrocredits: capability === "video" ? Math.round((tier.costReferenceVideoSecondPrice || 0) * 1_000_000) : 0,
+            referenceImagePriceMicrocredits: capability === "video" ? Math.round((tier.costReferenceImagePrice || 0) * 1_000_000) : 0,
+            freeReferenceImages: capability === "video" ? Math.max(0, Math.floor(tier.costFreeReferenceImages || 0)) : 0,
         },
         priceConfigured: tier.priceConfigured !== false,
         enabled: tier.enabled !== false,

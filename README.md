@@ -1,13 +1,13 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-white.png">
-    <img src="assets/brand/logo.png" width="120" alt="猫剧 logo">
+    <img src="assets/brand/logo.png" width="120" alt="MaoJu Studio logo">
   </picture>
 </p>
 
-<h1 align="center">猫剧</h1>
+<h1 align="center">MaoJu Studio</h1>
 
-<p align="center">MaoJu Studio · 一起玩，更精彩</p>
+<p align="center">不抽卡 · 全程智能 · 本地部署 · 互动剧</p>
 
 <p align="center">
   <a href="https://maoju.xyz">官网</a> ·
@@ -18,7 +18,7 @@
   <a href="SECURITY.md">安全策略</a>
 </p>
 
-猫剧（MaoJu Studio）是一个可自部署的 AI 影视与短剧创作工作台。上传一本小说，流水线会完成改编、拆集、建角色、出分镜，再逐段生成视频并合成成片；需要自由发挥时，可以在无限画布上用节点组织图片、视频、文本和世界引擎场景，也可以让 Agent 直接在画布上动手。模型渠道、技能、插件、素材和计费都由部署方自行管理。
+MaoJu Studio（猫剧）是一个可本地部署的 AI 互动剧创作工作台。上传一本小说，流水线会完成改编、拆集、建角色、出分镜，再逐段生成视频并合成成片；需要自由发挥时，可以在无限画布上用节点组织图片、视频、文本和世界引擎场景，也可以让 Agent 直接在画布上动手。模型渠道、技能、插件、素材和计费都由部署方自行管理。
 
 > **关于本项目**：MaoJu Studio 基于开源项目 [Open AI Canvas](https://github.com/ddcat-ai/open-ai-canvas)（MIT）二次开发，由 MaoJu 独立维护，与上游团队没有从属关系。上游版权声明与第三方许可原样保留，详见 [NOTICE](NOTICE) 和 [LICENSE](LICENSE)。
 
@@ -107,11 +107,21 @@ bun run dev
 
 > macOS 上必须设置 `CGO_ENABLED=1`。缺少它时 SQLite 驱动会编译成空实现，后端进程启动即退出。
 
-Windows PowerShell 用户可在仓库根目录执行：
+也可以直接用一键脚本（在仓库根目录执行，端口被占用时脚本会先退出，不会关闭已有进程）。
+
+macOS / Linux：
+
+```bash
+scripts/start-local.sh
+```
+
+Windows PowerShell：
 
 ```powershell
 .\scripts\start-local.ps1
 ```
+
+`scripts/start-local.sh` 支持 `--skip-web`（只重启后端）、`--skip-backend`（只起前端）和 `Ctrl+C` 同时停止前后端；细节见[本地开发文档](docs/content/docs/backend/local-development.mdx)。
 
 ### Docker 开发与本地构建
 
@@ -137,17 +147,22 @@ docker compose -f docker-compose.local.yml up -d --build
 生产环境使用 `scripts/deploy-studio.sh`：在本机构建前端、交叉编译后端，上传到服务器，并注册 systemd 服务与 Nginx 站点片段。
 
 ```bash
-# 首次部署：导入本地数据目录，已有数据库时自动跳过
+# 目标服务器和域名必填，脚本不含任何默认服务器；也可以用 --host / --domain 传
+export DEPLOY_HOST=root@1.2.3.4
+export DEPLOY_DOMAIN=example.com
+
+# 日常发布：构建前端 + 交叉编译后端 + 重启服务，不碰 Nginx 站点片段
+scripts/deploy-studio.sh --skip-nginx
+
+# 首次部署：额外导入本地数据目录（远端已有数据库时自动跳过）
 scripts/deploy-studio.sh --seed-data .local/project-workbench-debug
 
-# 只更新前端
-scripts/deploy-studio.sh --skip-backend
-
-# 只重启后端
+# 只重启后端 / 只更新前端
 scripts/deploy-studio.sh --skip-web --skip-nginx
+scripts/deploy-studio.sh --skip-backend
 ```
 
-脚本需要本机具备 `bun`、`zig`、`rsync`、`ssh`、`sqlite3` 和 `file`，服务器需要 Linux amd64、可免密登录的 SSH、Nginx 站点目录和 Node.js。目标主机、域名、端口和目录通过 `DEPLOY_HOST`、`DEPLOY_DOMAIN`、`DEPLOY_PORT`、`DEPLOY_APP_DIR`、`DEPLOY_WEB_DIR`、`DEPLOY_NODE_BIN` 覆盖，默认值面向维护者的现有环境，使用前请按自己的服务器改好。
+脚本需要本机具备 `bun`、`zig`、`rsync`、`ssh`、`sqlite3` 和 `file`，服务器需要 Linux amd64、可免密登录的 SSH、Nginx 站点目录和 Node.js。`DEPLOY_HOST` 和 `DEPLOY_DOMAIN` 必填（缺失时脚本直接退出并提示），其余通过 `DEPLOY_PORT`、`DEPLOY_APP_DIR`、`DEPLOY_WEB_DIR`、`DEPLOY_NODE_BIN`、`DEPLOY_ZIG` 覆盖；默认目录按域名推导：应用 `/www/wwwroot/maoju-studio`、站点 `/www/wwwroot/<域名>`。
 
 - 后端二进制在本机交叉编译，服务器只接收产物；不要直接在服务器上编译（Go 构建缓存可能写满磁盘）。
 - `--seed-data` 导入前会先做 SQLite 一致性快照并校验完整性；服务器已有数据库时跳过导入，不会覆盖线上数据。

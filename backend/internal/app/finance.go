@@ -834,6 +834,11 @@ func (s *Service) newBillingOrderWithPriceTierAt(pricedAt time.Time, userID stri
 	if tier.BillingMode == "token" && tokenEstimate.Video != nil {
 		videoFormulaTokens = tokenEstimate.Video.FormulaTokens
 	}
+	// 输入图片张数按上游「素材分别计费」的计量固化：首帧、尾帧、参考图都算输入图片。
+	var referenceImages int64
+	if len(intents) > 0 {
+		referenceImages = int64(max(0, intents[0].Inputs["image"]))
+	}
 	order := &model.BillingOrder{
 		ID: newID(), UserID: userID, IdempotencyKey: idempotencyKey, TaskID: taskID,
 		ImagePricing: imagePricing, ImageInputImages: imageInputs, ImageMaxOutputImages: imageOutputs,
@@ -847,6 +852,7 @@ func (s *Service) newBillingOrderWithPriceTierAt(pricedAt time.Time, userID stri
 		ReferenceVideoCount:  references.Count,
 		ReferenceVideoMillis: referenceMillis,
 		ReferenceVideoBilled: referenceBilled,
+		ReferenceImageCount:  referenceImages,
 		Status:               model.BillingStatusReserved,
 	}
 	if order.TokenPriceRulesJSON, err = model.EncodeBillingTokenPriceRules(tokenRules); err != nil {

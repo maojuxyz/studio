@@ -5,6 +5,12 @@ description: 影策后端核心持久化表与状态边界
 
 # 后端数据库
 
+## 参考素材成本与图片张数快照（Schema 127）
+
+版本 127 `reference_material_cost` 给价格档与账单成本快照增加 `cost_reference_video_second_price_microcredits`、`cost_reference_image_price_microcredits`、`cost_free_reference_images`，并给账单增加 `reference_image_count`。全部 `NOT NULL DEFAULT 0`，只加列不回填：历史价格档的三项成本维度为 0，旧订单不反推输入图片张数，升级前后成本与扣费不变。
+
+新列用于上游把「输出秒 / 输入视频秒 / 超额参考图」分开计费时的成本核算，只影响内部成本与毛利，不进入用户报价、预扣和扣费。账单里的 `reference_image_count` 在下单时固化为首帧、尾帧和参考图的合计张数。
+
 ## 可续跑的支付对账（Schema 125）
 
 版本 125 `payment_reconciliation_bill_import` 将对账明细表的商户订单号、渠道交易号和币种改为文本，保留渠道原值。新增 `provider_paid_at` 和 `checked_at`，用于从已导入明细继续核对。

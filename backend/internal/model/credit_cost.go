@@ -13,6 +13,12 @@ type CreditCostPricing struct {
 	// 带参考视频的成本价，仅视频模型开启参考视频计费且请求挂参考视频时使用：按秒档替代 Unit，Token 档替代 Output。
 	ReferenceVideoUnitPriceMicrocredits        int64 `json:"referenceVideoUnitPriceMicrocredits" gorm:"not null;default:0"`
 	ReferenceVideoOutputTokenPriceMicrocredits int64 `json:"referenceVideoOutputTokenPriceMicrocredits" gorm:"not null;default:0"`
+	// 上游按素材分别计费时，成本在「主计量」（输出秒 / 次数 / Token / 图片用量）之外再叠加这两个维度：
+	// 输入视频每秒的秒价，以及超出免费额度的参考图片每张单价。它们只影响成本核算，
+	// 不改变用户售价；未配置（0）表示该维度不单独计成本。具体单价由管理员按厂商价目填写。
+	ReferenceVideoSecondPriceMicrocredits int64 `json:"referenceVideoSecondPriceMicrocredits" gorm:"not null;default:0"`
+	ReferenceImagePriceMicrocredits       int64 `json:"referenceImagePriceMicrocredits" gorm:"not null;default:0"`
+	FreeReferenceImages                   int64 `json:"freeReferenceImages" gorm:"not null;default:0"`
 }
 
 // BillingCostSnapshot 独立于销售价格，切换供应线路时始终更新为实际执行线路的成本。
