@@ -1,13 +1,13 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-white.png">
-    <img src="assets/brand/logo.png" width="120" alt="猫剧 logo">
+    <img src="assets/brand/logo.png" width="120" alt="MaoJu Studio logo">
   </picture>
 </p>
 
-<h1 align="center">猫剧</h1>
+<h1 align="center">MaoJu Studio</h1>
 
-<p align="center">MaoJu Studio · 一起玩，更精彩</p>
+<p align="center">不抽卡 · 全程智能 · 本地部署 · 互动剧</p>
 
 <p align="center">
   <a href="https://maoju.xyz">官网</a> ·
@@ -18,7 +18,7 @@
   <a href="SECURITY.md">安全策略</a>
 </p>
 
-猫剧（MaoJu Studio）是一个可自部署的 AI 影视与短剧创作工作台。上传一本小说，流水线会完成改编、拆集、建角色、出分镜，再逐段生成视频并合成成片；需要自由发挥时，可以在无限画布上用节点组织图片、视频、文本和世界引擎场景，也可以让 Agent 直接在画布上动手。模型渠道、技能、插件、素材和计费都由部署方自行管理。
+MaoJu Studio（猫剧）是一个可本地部署的 AI 互动剧创作工作台。上传一本小说，流水线会完成改编、拆集、建角色、出分镜，再逐段生成视频并合成成片；需要自由发挥时，可以在无限画布上用节点组织图片、视频、文本和世界引擎场景，也可以让 Agent 直接在画布上动手。模型渠道、技能、插件、素材和计费都由部署方自行管理。
 
 > **关于本项目**：MaoJu Studio 基于开源项目 [Open AI Canvas](https://github.com/ddcat-ai/open-ai-canvas)（MIT）二次开发，由 MaoJu 独立维护，与上游团队没有从属关系。上游版权声明与第三方许可原样保留，详见 [NOTICE](NOTICE) 和 [LICENSE](LICENSE)。
 
