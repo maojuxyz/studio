@@ -13,7 +13,7 @@ import (
 	"gorm.io/gorm"
 )
 
-const CurrentSchemaVersion int64 = 126
+const CurrentSchemaVersion int64 = 127
 
 const baselineSchemaChecksum = "sha256:open-ai-canvas-schema-v1-20260830"
 const schemaMigrationAppliedAtIndexChecksum = "sha256:schema-migrations-applied-at-index-v2-20260830"
@@ -475,6 +475,33 @@ var schemaMigrations = []migration{
 	{version: 126, name: "database_backup_jobs", checksum: "sha256:database-backup-jobs-v126", apply: func(tx *gorm.DB) error {
 		return tx.AutoMigrate(&model.DatabaseBackup{})
 	}},
+	{version: 127, name: "reference_material_cost", checksum: "sha256:reference-material-cost-v127", apply: migrateReferenceMaterialCost},
+}
+
+// migrateReferenceMaterialCost 给价格档和账单成本快照增加「输入视频秒价 / 参考图单价 / 免费参考图张数」，
+// 并给账单增加输入图片张数快照。列默认 0，历史订单和已有价格档的计费结果不变。
+func migrateReferenceMaterialCost(tx *gorm.DB) error {
+	changes := []struct {
+		entity  any
+		columns []string
+	}{
+		{&model.ChannelModelPriceTier{}, []string{"cost_reference_video_second_price_microcredits", "cost_reference_image_price_microcredits", "cost_free_reference_images"}},
+		{&model.BillingOrder{}, []string{"cost_reference_video_second_price_microcredits", "cost_reference_image_price_microcredits", "cost_free_reference_images", "reference_image_count"}},
+	}
+	for _, change := range changes {
+		if !tx.Migrator().HasTable(change.entity) {
+			continue
+		}
+		for _, column := range change.columns {
+			if tx.Migrator().HasColumn(change.entity, column) {
+				continue
+			}
+			if err := tx.Migrator().AddColumn(change.entity, column); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }
 
 func migratePaymentReconciliationBillImport(tx *gorm.DB) error {

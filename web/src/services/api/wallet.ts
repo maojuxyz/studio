@@ -182,6 +182,10 @@ export type CreditCostPricing = {
     /** 带参考视频的成本价：按秒档为每秒成本，视频 Token 档为 Token 成本；模型未开启参考视频计费时不生效。 */
     referenceVideoUnitPriceMicrocredits?: number;
     referenceVideoOutputTokenPriceMicrocredits?: number;
+    /** 上游按素材分别计费时叠加的成本：输入视频每秒、超出免费额度的参考图每张、免费张数。 */
+    referenceVideoSecondPriceMicrocredits?: number;
+    referenceImagePriceMicrocredits?: number;
+    freeReferenceImages?: number;
 };
 
 export type ImagePricing = {

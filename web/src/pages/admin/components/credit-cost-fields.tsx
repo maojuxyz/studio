@@ -46,14 +46,37 @@ export function CreditCostFields({
             {configured && billingMode === "image_usage" ? (
                 <ImageUsagePriceFields index={index} form={form} unit="积分" cost />
             ) : configured ? (
-                <div className={billingMode === "token" && !isVideo ? "admin-price-tier-cost-grid admin-price-tier-cost-token-grid" : "admin-price-tier-cost-grid"}>
-                    {fields.map(([field, label]) => (
-                        <Form.Item key={field} className="mb-0" name={[index, field]} label={label} rules={[{ required: true, message: "请输入积分成本价" }]}>
-                            <InputNumber className="w-full" min={0} max={1_000_000} precision={6} step={0.1} />
-                        </Form.Item>
-                    ))}
-                </div>
+                <>
+                    <div className={billingMode === "token" && !isVideo ? "admin-price-tier-cost-grid admin-price-tier-cost-token-grid" : "admin-price-tier-cost-grid"}>
+                        {fields.map(([field, label]) => (
+                            <Form.Item key={field} className="mb-0" name={[index, field]} label={label} rules={[{ required: true, message: "请输入积分成本价" }]}>
+                                <InputNumber className="w-full" min={0} max={1_000_000} precision={6} step={0.1} />
+                            </Form.Item>
+                        ))}
+                    </div>
+                    {isVideo ? <ReferenceMaterialCostFields index={index} /> : null}
+                </>
             ) : null}
         </section>
+    );
+}
+
+/**
+ * 上游把「输入视频秒数」和「参考图片张数」单独计费时，在输出主成本之外叠加这两个维度。
+ * 都是可选项：留 0 表示该维度不单独计成本，因此不绑定任何厂商或模型。
+ */
+function ReferenceMaterialCostFields({ index }: { index: number }) {
+    return (
+        <div className="admin-price-tier-cost-grid mt-3">
+            <Form.Item className="mb-0" name={[index, "costReferenceVideoSecondPrice"]} label="输入视频 积分 / 秒" tooltip="按参考视频实测秒数叠加；已开启「带参考视频」成本价时不再重复计算">
+                <InputNumber className="w-full" min={0} max={1_000_000} precision={6} step={0.1} />
+            </Form.Item>
+            <Form.Item className="mb-0" name={[index, "costReferenceImagePrice"]} label="参考图 积分 / 张" tooltip="首帧、尾帧、参考图都算输入图片，超出免费张数的部分按张叠加">
+                <InputNumber className="w-full" min={0} max={1_000_000} precision={6} step={0.1} />
+            </Form.Item>
+            <Form.Item className="mb-0" name={[index, "costFreeReferenceImages"]} label="免费参考图 张数">
+                <InputNumber className="w-full" min={0} max={128} precision={0} step={1} />
+            </Form.Item>
+        </div>
     );
 }

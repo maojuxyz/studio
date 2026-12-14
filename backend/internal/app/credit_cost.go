@@ -6,7 +6,18 @@ import (
 	"yingce/backend/internal/model"
 )
 
+// maxFreeReferenceImages 限制「免费参考图张数」的合理范围，避免误填把成本永久计成 0。
+const maxFreeReferenceImages = 128
+
 func validateCreditCostPricing(capability, billingMode string, cost model.CreditCostPricing) error {
+	// 参考素材的叠加成本只属于视频模型：图片、文本没有「输入视频秒数」或「超出免费额度的参考图」这两个维度。
+	// 校验必须放在下面把非 Token 档 capability 清空之前，否则按秒档永远判断不到视频能力。
+	if capability != "video" && (cost.ReferenceVideoSecondPriceMicrocredits != 0 || cost.ReferenceImagePriceMicrocredits != 0 || cost.FreeReferenceImages != 0) {
+		return BadAuthRequest("只有视频模型可以配置参考视频秒价或参考图片成本")
+	}
+	if cost.FreeReferenceImages < 0 || cost.FreeReferenceImages > maxFreeReferenceImages {
+		return BadAuthRequest("免费参考图片张数必须是 0 到 128 的整数")
+	}
 	if cost.Configured && billingMode == imagebilling.Mode {
 		if capability != "image" {
 			return BadAuthRequest("图片用量成本仅适用于图片模型")
@@ -15,7 +26,7 @@ func validateCreditCostPricing(capability, billingMode string, cost model.Credit
 			return BadAuthRequest(err.Error())
 		}
 	}
-	for _, price := range []int64{cost.UnitPriceMicrocredits, cost.InputTokenPriceMicrocredits, cost.OutputTokenPriceMicrocredits, cost.CachedTokenPriceMicrocredits, cost.CacheWriteTokenPriceMicrocredits, cost.ReferenceVideoUnitPriceMicrocredits, cost.ReferenceVideoOutputTokenPriceMicrocredits} {
+	for _, price := range []int64{cost.UnitPriceMicrocredits, cost.InputTokenPriceMicrocredits, cost.OutputTokenPriceMicrocredits, cost.CachedTokenPriceMicrocredits, cost.CacheWriteTokenPriceMicrocredits, cost.ReferenceVideoUnitPriceMicrocredits, cost.ReferenceVideoOutputTokenPriceMicrocredits, cost.ReferenceVideoSecondPriceMicrocredits, cost.ReferenceImagePriceMicrocredits} {
 		if price < 0 || price > 1_000_000_000_000 {
 			return BadAuthRequest("积分成本价必须在 0 到 1000000 积分之间")
 		}
@@ -89,5 +100,36 @@ func billingCreditCost(order model.BillingOrder) (*int64, error) {
 	if err != nil {
 		return nil, err
 	}
+	extra, err := referenceMaterialCost(order, cost)
+	if err != nil {
+		return nil, err
+	}
+	amount += extra
 	return &amount, nil
+}
+
+// referenceMaterialCost 按上游「素材分别计费」的计量叠加成本：输入视频按实测秒数、
+// 参考图片按超出免费额度的张数。两者都是价格档上的显式配置，未配置就是 0，不绑定任何厂商。
+// 开启「带参考视频」成本价的订单，参考视频秒数已经计入 CostQuantity，这里不再重复计算。
+func referenceMaterialCost(order model.BillingOrder, cost model.CreditCostPricing) (int64, error) {
+	var total int64
+	if cost.ReferenceVideoSecondPriceMicrocredits > 0 && !order.ReferenceVideoBilled && order.ReferenceVideoMillis > 0 {
+		seconds := (order.ReferenceVideoMillis + 999) / 1000
+		amount, err := creditAmount(cost.ReferenceVideoSecondPriceMicrocredits, seconds, 10_000)
+		if err != nil {
+			return 0, err
+		}
+		total += amount
+	}
+	if cost.ReferenceImagePriceMicrocredits > 0 {
+		billable := order.ReferenceImageCount - cost.FreeReferenceImages
+		if billable > 0 {
+			amount, err := creditAmount(cost.ReferenceImagePriceMicrocredits, billable, 10_000)
+			if err != nil {
+				return 0, err
+			}
+			total += amount
+		}
+	}
+	return total, nil
 }
