@@ -107,11 +107,21 @@ bun run dev
 
 > macOS 上必须设置 `CGO_ENABLED=1`。缺少它时 SQLite 驱动会编译成空实现，后端进程启动即退出。
 
-Windows PowerShell 用户可在仓库根目录执行：
+也可以直接用一键脚本（在仓库根目录执行，端口被占用时脚本会先退出，不会关闭已有进程）。
+
+macOS / Linux：
+
+```bash
+scripts/start-local.sh
+```
+
+Windows PowerShell：
 
 ```powershell
 .\scripts\start-local.ps1
 ```
+
+`scripts/start-local.sh` 支持 `--skip-web`（只重启后端）、`--skip-backend`（只起前端）和 `Ctrl+C` 同时停止前后端；细节见[本地开发文档](docs/content/docs/backend/local-development.mdx)。
 
 ### Docker 开发与本地构建
 
@@ -137,17 +147,22 @@ docker compose -f docker-compose.local.yml up -d --build
 生产环境使用 `scripts/deploy-studio.sh`：在本机构建前端、交叉编译后端，上传到服务器，并注册 systemd 服务与 Nginx 站点片段。
 
 ```bash
-# 首次部署：导入本地数据目录，已有数据库时自动跳过
+# 目标服务器和域名必填，脚本不含任何默认服务器；也可以用 --host / --domain 传
+export DEPLOY_HOST=root@1.2.3.4
+export DEPLOY_DOMAIN=example.com
+
+# 日常发布：构建前端 + 交叉编译后端 + 重启服务，不碰 Nginx 站点片段
+scripts/deploy-studio.sh --skip-nginx
+
+# 首次部署：额外导入本地数据目录（远端已有数据库时自动跳过）
 scripts/deploy-studio.sh --seed-data .local/project-workbench-debug
 
-# 只更新前端
-scripts/deploy-studio.sh --skip-backend
-
-# 只重启后端
+# 只重启后端 / 只更新前端
 scripts/deploy-studio.sh --skip-web --skip-nginx
+scripts/deploy-studio.sh --skip-backend
 ```
 
-脚本需要本机具备 `bun`、`zig`、`rsync`、`ssh`、`sqlite3` 和 `file`，服务器需要 Linux amd64、可免密登录的 SSH、Nginx 站点目录和 Node.js。目标主机、域名、端口和目录通过 `DEPLOY_HOST`、`DEPLOY_DOMAIN`、`DEPLOY_PORT`、`DEPLOY_APP_DIR`、`DEPLOY_WEB_DIR`、`DEPLOY_NODE_BIN` 覆盖，默认值面向维护者的现有环境，使用前请按自己的服务器改好。
+脚本需要本机具备 `bun`、`zig`、`rsync`、`ssh`、`sqlite3` 和 `file`，服务器需要 Linux amd64、可免密登录的 SSH、Nginx 站点目录和 Node.js。`DEPLOY_HOST` 和 `DEPLOY_DOMAIN` 必填（缺失时脚本直接退出并提示），其余通过 `DEPLOY_PORT`、`DEPLOY_APP_DIR`、`DEPLOY_WEB_DIR`、`DEPLOY_NODE_BIN`、`DEPLOY_ZIG` 覆盖；默认目录按域名推导：应用 `/www/wwwroot/maoju-studio`、站点 `/www/wwwroot/<域名>`。
 
 - 后端二进制在本机交叉编译，服务器只接收产物；不要直接在服务器上编译（Go 构建缓存可能写满磁盘）。
 - `--seed-data` 导入前会先做 SQLite 一致性快照并校验完整性；服务器已有数据库时跳过导入，不会覆盖线上数据。

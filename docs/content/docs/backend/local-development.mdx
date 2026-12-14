@@ -25,6 +25,37 @@ docker compose -f docker-compose.deploy.yml logs --since=15m -f backend
 
 修改后需要重新创建后端容器，单纯重启旧容器不会更新环境变量。未配置时保持空值并由资源请求强校验，不会自动采用容器内网地址；这项设置不放宽出站 SSRF 校验，也不应为此开放数据库或后端端口。只做本地界面开发且不向模型提交资源时可以不设置。部署后仍需验证真实资源 URL 能被目标供应商读取，健康检查不能替代该验证。
 
+## 一键启动（macOS / Linux）
+
+在仓库根目录执行：
+
+```bash
+scripts/start-local.sh
+```
+
+脚本会：
+
+- 使用 `.local/project-workbench-debug` 作为后端 SQLite 开发数据目录；
+- 创建 `.local/cache/go-build` 和 `.local/cache/go-mod` 缓存目录；
+- 首次启动时，如果 `web/node_modules/.bin/vite` 不存在，执行 `bun install --frozen-lockfile`；
+- 在同一个终端里先启动后端（`CGO_ENABLED=1`，`127.0.0.1:8080`），等 `/api/health` 返回后再启动前端（`0.0.0.0:3000`）；
+- 将前端 `/api` 请求代理到 `http://127.0.0.1:8080`；
+- 按 `Ctrl+C` 同时停止前后端，并释放两个端口。
+
+启动后访问 [http://localhost:3000](http://localhost:3000)，后端健康检查地址是 [http://127.0.0.1:8080/api/health](http://127.0.0.1:8080/api/health)。
+
+常用变体：
+
+```bash
+# 只重启后端，前端继续用已经开着的开发服务器
+scripts/start-local.sh --skip-web
+
+# 只起前端，复用已在运行的后端
+scripts/start-local.sh --skip-backend
+```
+
+脚本使用固定的本地开发端口：前端 `3000`，后端 `8080`。端口被占用时脚本直接退出，不会关闭已有进程；需要同时开第二套时，用 `LOCAL_BACKEND_PORT`、`LOCAL_WEB_PORT`、`LOCAL_DATA_DIR` 覆盖默认值。脚本依赖 `go`、`bun`、`curl`、`lsof` 和 `pgrep`（macOS 和主流 Linux 发行版自带后两个）。
+
 ## 一键启动（Windows PowerShell）
 
 在仓库根目录执行：

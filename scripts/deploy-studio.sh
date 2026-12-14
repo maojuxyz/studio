@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # 影策 Studio 一键部署：本地构建前端、交叉编译后端，上传到服务器，注册 systemd 与 Nginx。
 #
-# 默认目标与当前生产服务器一致，可用环境变量或参数覆盖：
-#   scripts/deploy-studio.sh
-#   scripts/deploy-studio.sh --seed-data .local/project-workbench-debug
-#   scripts/deploy-studio.sh --skip-web --skip-nginx
+# 目标主机和域名由部署者提供，脚本不带任何默认服务器：
+#   DEPLOY_HOST=root@1.2.3.4 DEPLOY_DOMAIN=example.com scripts/deploy-studio.sh
+#   scripts/deploy-studio.sh --host root@1.2.3.4 --domain example.com
+#   scripts/deploy-studio.sh --skip-web --skip-nginx   # 复用上一次导出的环境变量
 #
 # 首次部署导入本地数据前会先做一致性快照；数据库中已有管理员时默认关闭注册。
 
@@ -14,10 +14,9 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP_DIR="$REPO_ROOT/.local/tmp"
 mkdir -p "$TMP_DIR"
 
-HOST="${DEPLOY_HOST:-root@39.104.65.122}"
-DOMAIN="${DEPLOY_DOMAIN:-studio.maoju.xyz}"
-APP_DIR="${DEPLOY_APP_DIR:-/www/wwwroot/maoju-studio}"
-WEB_DIR="${DEPLOY_WEB_DIR:-/www/wwwroot/studio.maoju.xyz}"
+# 主机与域名没有合理默认值：必须通过参数或环境变量传入，避免把某台服务器写进脚本。
+HOST="${DEPLOY_HOST:-}"
+DOMAIN="${DEPLOY_DOMAIN:-}"
 PORT="${DEPLOY_PORT:-8090}"
 NODE_BIN="${DEPLOY_NODE_BIN:-/www/server/nodejs/v24.22.3/bin/node}"
 NODE_BIN_DIR="$(dirname "$NODE_BIN")"
@@ -36,6 +35,8 @@ usage() {
     cat <<'EOF'
 用法：scripts/deploy-studio.sh [选项]
 
+  --host <user@host>     部署目标服务器的 SSH 地址（等价于 DEPLOY_HOST），必填
+  --domain <域名>        站点域名，用于站点目录与 Nginx 校验（等价于 DEPLOY_DOMAIN），必填
   --seed-data <目录>     首次部署时导入本地数据目录（例如 .local/project-workbench-debug）；
                          远端已有数据库时自动跳过，不会覆盖线上数据。
   --skip-web             跳过前端构建与上传
@@ -44,13 +45,19 @@ usage() {
   --close-registration   把 .env 中的 CANVAS_REGISTRATION_ENABLED 改为 false 并重启
   -h, --help             显示帮助
 
+至少需要目标服务器与域名，例如：
+  DEPLOY_HOST=root@1.2.3.4 DEPLOY_DOMAIN=example.com scripts/deploy-studio.sh
+
 可用环境变量：DEPLOY_HOST、DEPLOY_DOMAIN、DEPLOY_APP_DIR、DEPLOY_WEB_DIR、
-DEPLOY_PORT、DEPLOY_NODE_BIN、DEPLOY_ZIG。
+DEPLOY_PORT、DEPLOY_NODE_BIN、DEPLOY_ZIG。目录默认按域名推导：
+应用目录 /www/wwwroot/maoju-studio，站点目录 /www/wwwroot/<域名>。
 EOF
 }
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
+        --host) HOST="${2:?--host 需要 SSH 地址，例如 root@1.2.3.4}"; shift 2 ;;
+        --domain) DOMAIN="${2:?--domain 需要站点域名，例如 example.com}"; shift 2 ;;
         --seed-data) SEED_DATA="${2:?--seed-data 需要一个目录}"; shift 2 ;;
         --skip-web) SKIP_WEB=1; shift ;;
         --skip-backend) SKIP_BACKEND=1; shift ;;
@@ -61,6 +68,11 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
+[[ -n "$HOST" ]] || die "缺少部署目标：用 --host root@<服务器IP> 或环境变量 DEPLOY_HOST 指定。"
+[[ -n "$DOMAIN" ]] || die "缺少站点域名：用 --domain <域名> 或环境变量 DEPLOY_DOMAIN 指定。"
+APP_DIR="${DEPLOY_APP_DIR:-/www/wwwroot/maoju-studio}"
+WEB_DIR="${DEPLOY_WEB_DIR:-/www/wwwroot/$DOMAIN}"
+
 remote() { ssh -o BatchMode=yes -o ConnectTimeout=15 "$HOST" "$@"; }
 rsync_to() { rsync -az --delete "$@"; }
 
@@ -68,7 +80,7 @@ log "检查本地工具与服务器连通性"
 for tool in bun rsync ssh sqlite3 file; do
     command -v "$tool" >/dev/null 2>&1 || die "缺少本地命令：$tool"
 done
-remote true || die "无法通过 SSH 连接 $HOST，请先配置免密登录"
+remote true || die "无法通过 SSH 连接 ${HOST}，请先配置免密登录"
 
 log "准备服务器目录 $APP_DIR"
 remote "mkdir -p '$APP_DIR/bin' '$APP_DIR/data' '$APP_DIR/logs' '$APP_DIR/tmp' '$APP_DIR/agent-runtime/pi' && chown -R www:www '$APP_DIR'"
@@ -79,7 +91,7 @@ if [[ "$SKIP_WEB" == 0 ]]; then
     ( cd "$REPO_ROOT/web" && bun install --frozen-lockfile && bun run build )
 
     log "上传前端静态产物到 $WEB_DIR"
-    remote "test -d '$WEB_DIR'" || die "服务器上不存在站点目录 $WEB_DIR，请先在宝塔创建站点"
+    remote "test -d '$WEB_DIR'" || die "服务器上不存在站点目录 ${WEB_DIR}，请先在宝塔创建站点"
     rsync_to \
         --exclude '.well-known' --exclude '.user.ini' --exclude '.htaccess' \
         "$REPO_ROOT/web/dist/" "$HOST:$WEB_DIR/"
