@@ -24,7 +24,7 @@
 | `audios` | media[] | 否 | audio content blocks | 参考音频或声音按 role 与 order 映射。 |
 | `duration` | integer | 是 | `request.duration` | 4-30 秒。 |
 | `resolution` | string | 否 | `request.resolution` | 默认 `768P`；实际枚举按模型 profile。 |
-| `ratio` | string | 否 | `request.aspectRatio` | 只有首尾帧、没有其他参考图时为 `adaptive`；首尾帧混用参考图时用请求比例，未传则为 `adaptive`；其余默认 `16:9`。 |
+| `ratio` | string | 否 | `request.aspectRatio` | 只有首尾帧、没有其他参考图时为 `adaptive`；首尾帧混用参考图时用请求比例，未传则为 `adaptive`；纯文本（无任何参考媒体）时必须为显式比例，`adaptive`/`auto`/未传回落 `16:9`；其余默认 `16:9`。 |
 | `aigc_watermark` | boolean | 否 | `request.watermark` | 是否带 AIGC 水印。 |
 | `generate_audio` | boolean | 否 | `request.generateAudio` | 模型支持时生成音频。 |
 | `seed` | integer | 否 | `providerOptions.minimax-video.seed` | 随机种子。 |
@@ -35,6 +35,7 @@
 - 图片最多 9 张、视频最多 3 个、音频最多 3 个。
 - 首帧和尾帧各最多 1 张；尾帧不能脱离首帧。
 - 首帧、尾帧可以与 `reference_image/subject_reference/style_reference` 同时提交（H3 按 role 区分，秘塔等中转同样支持）；混用时 `ratio` 使用请求比例，避免上游按横版参考图出片。
+- 纯文本生成（无任何图片、视频、音频参考）时上游要求显式 `ratio` 且不接受 `adaptive`；插件会把 `adaptive`/`auto`/空值归一为 `16:9`，显式比例原样透传。
 - duration 超出 4-30 秒直接失败，不静默裁剪。
 
 ## 中转兼容边界
@@ -62,7 +63,7 @@
   "apiVersion": "yingce.plugin/v2",
   "id": "minimax-hailuo-video-v2",
   "name": "MiniMax Hailuo Video V2 / H3",
-  "version": "2.0.5",
+  "version": "2.0.6",
   "author": "MiniMax / 影策",
   "description": "MiniMax / Hailuo V2 视频生成协议，保留首帧、尾帧、参考图、视频和音频角色语义。",
   "documentation": "<当前插件的完整 documentation，由 README.md 与 docs/interface.md 拼接而成；为避免 JSON 递归，此处不重复展开正文。>",
@@ -184,7 +185,7 @@
             "name": "aspectRatio",
             "type": "string",
             "mapping": "ratio",
-            "description": "只有首尾帧、没有其他参考图时使用 adaptive；首尾帧混用参考图或其他模式使用请求比例。"
+            "description": "只有首尾帧、没有其他参考图时使用 adaptive；首尾帧混用参考图或其他模式使用请求比例；纯文本无参考媒体时 adaptive/auto/空值回落 16:9。"
           },
           {
             "name": "watermark",
@@ -553,43 +554,98 @@
                 },
                 "then": "adaptive",
                 "else": {
-                  "$coalesce": [
-                    {
-                      "$ref": "request.aspectRatio"
-                    },
-                    {
-                      "$if": {
-                        "condition": {
-                          "$gt": [
+                  "$if": {
+                    "condition": {
+                      "$and": [
+                        {
+                          "$and": [
                             {
-                              "$len": {
-                                "$filter": {
-                                  "from": {
+                              "$eq": [
+                                {
+                                  "$len": {
                                     "$ref": "request.images"
-                                  },
-                                  "as": "image",
-                                  "where": {
-                                    "$in": [
-                                      {
-                                        "$ref": "image.role"
-                                      },
-                                      [
-                                        "first_frame",
-                                        "last_frame"
-                                      ]
-                                    ]
                                   }
-                                }
-                              }
+                                },
+                                0
+                              ]
                             },
-                            0
+                            {
+                              "$eq": [
+                                {
+                                  "$len": {
+                                    "$ref": "request.videos"
+                                  }
+                                },
+                                0
+                              ]
+                            },
+                            {
+                              "$eq": [
+                                {
+                                  "$len": {
+                                    "$ref": "request.audios"
+                                  }
+                                },
+                                0
+                              ]
+                            }
                           ]
                         },
-                        "then": "adaptive",
-                        "else": "16:9"
-                      }
+                        {
+                          "$in": [
+                            {
+                              "$ref": "request.aspectRatio"
+                            },
+                            [
+                              "",
+                              "adaptive",
+                              "auto"
+                            ]
+                          ]
+                        }
+                      ]
+                    },
+                    "then": "16:9",
+                    "else": {
+                      "$coalesce": [
+                        {
+                          "$ref": "request.aspectRatio"
+                        },
+                        {
+                          "$if": {
+                            "condition": {
+                              "$gt": [
+                                {
+                                  "$len": {
+                                    "$filter": {
+                                      "from": {
+                                        "$ref": "request.images"
+                                      },
+                                      "as": "image",
+                                      "where": {
+                                        "$in": [
+                                          {
+                                            "$ref": "image.role"
+                                          },
+                                          [
+                                            "first_frame",
+                                            "last_frame"
+                                          ]
+                                        ]
+                                      }
+                                    }
+                                  }
+                                },
+                                0
+                              ]
+                            },
+                            "then": "adaptive",
+                            "else": "16:9"
+                          }
+                        }
+                      ]
                     }
-                  ]
+                  }
                 }
               }
             },

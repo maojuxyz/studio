@@ -21,6 +21,9 @@ func TestMiniMaxVideoRatioWithFirstFrameAndReferences(t *testing.T) {
 		{"first frame only follows the frame", []MediaReference{firstFrame}, "9:16", "adaptive"},
 		{"references only", []MediaReference{reference}, "9:16", "9:16"},
 		{"text only defaults to landscape", nil, "", "16:9"},
+		{"text only adaptive falls back to landscape", nil, "adaptive", "16:9"},
+		{"text only auto falls back to landscape", nil, "auto", "16:9"},
+		{"text only explicit portrait keeps ratio", nil, "9:16", "9:16"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			spec, err := adapter.BuildCreate(context.Background(), RequestContext{Request: GenerationRequest{Model: "MiniMax-H3", Prompt: "test", Images: tc.images, AspectRatio: tc.ratio, Duration: 15, Resolution: "768P"}})

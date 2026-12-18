@@ -6285,3 +6285,9 @@ URL 使用归属校验后的资源访问地址，本地存储也可签发厂商�
 - [x] 专项验证：前端 `canvas-generation-observation.test.ts` 与 `canvas-image-layers.test.ts` 共 23 项通过；后端分层参数与 Google 协议专项测试通过；`bun run typecheck`、`bun run lint`、`bun run build` 通过。
 - [x] 真实画布验收：成功任务恢复出「天空」「草坪树林」「叮当猫」三层，根节点任务状态和持久化图层组一致；背景为 JPEG，两个前景 PNG 均包含透明与半透明边缘，展开、收起和刷新后入口保持可用。
 - [ ] 由用户最终确认视觉与操作是否符合预期；其他浏览器、窄面板、明暗主题和独立素材导出的组合场景仍待人工验收。
+
+## MiniMax H3 纯文本视频画幅回落
+
+- 已修复：`minimax-hailuo-video-v2` 升到 2.0.6。纯文本（无图片、视频、音频参考）且画幅为 `adaptive`／`auto`／未指定时，协议层回落为显式 `16:9`，避免 MiniMax 上游 `t2va` 场景因 `ratio` 不能为 `adaptive` 拒绝请求；显式比例、首尾帧和参考素材规则保持不变。
+- [x] 专项验证：`go test ./internal/protocol -run 'TestMiniMaxVideoRatio|TestOfficialProtocolPackagesAreSelfContainedDeclarativePlugins'`、`go test ./internal/app -run 'TestRunMiniMaxVideoTask'` 通过。
+- [x] 真实 MiniMax H3 渠道用纯文本 768P 与默认画幅已确认成功（线上渠道模型同步切换到 2.0.6 发行版后）；显式 9:16 与带首尾帧的既有行为仍待复验。

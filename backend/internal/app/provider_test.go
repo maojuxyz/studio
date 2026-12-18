@@ -3194,6 +3194,36 @@ func TestRunMiniMaxVideoTaskSendsOfficial2KResolution(t *testing.T) {
 	}
 }
 
+// 创作页纯文本生成默认可能提交 adaptive；MiniMax H3 的 t2va 场景拒绝 adaptive，
+// 必须由协议层回落为显式 16:9。
+func TestRunMiniMaxVideoTaskTextOnlyAdaptiveRatioUsesLandscape(t *testing.T) {
+	t.Setenv("CANVAS_ALLOW_PRIVATE_UPSTREAMS", "true")
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost || r.URL.Path != "/v2/video_generation" {
+			t.Errorf("unexpected request: %s %s", r.Method, r.URL.Path)
+		}
+		var body map[string]any
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Errorf("decode request: %v", err)
+		}
+		if body["ratio"] != "16:9" {
+			t.Errorf("ratio = %#v, want 16:9 for text-only generation", body["ratio"])
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{}`))
+	}))
+	defer server.Close()
+
+	_, err := runVideoTaskForTest(context.Background(), canvasGenerationInput{
+		Mode:   "video",
+		Prompt: "make it move",
+		Config: providerConfig{BaseURL: server.URL, APIKey: "test-key", Model: "MiniMax-H3", InterfaceType: "minimax-video", VideoSeconds: "7", VQuality: "768P", Size: "adaptive"},
+	})
+	if err == nil || !strings.Contains(err.Error(), "没有返回任务 ID") {
+		t.Fatalf("expected submission without task ID, err=%v", err)
+	}
+}
+
 func TestRunMiniMaxVideoTaskUsesExplicitReferenceRoles(t *testing.T) {
 	t.Setenv("CANVAS_ALLOW_PRIVATE_UPSTREAMS", "true")
 	var server *httptest.Server
